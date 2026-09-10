@@ -1,23 +1,20 @@
 import { experience } from "../data/profile";
 import { Reveal } from "./Reveal";
 
-export function Experience() {
-  return (
-    <section id="experience" className="border-t border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <Reveal className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange">Experience</p>
-          <h2 className="font-display mt-3 text-balance text-3xl font-bold leading-tight tracking-[-0.01em] sm:text-4xl">
-            Grounded in real operational work, not just theory.
-          </h2>
-        </Reveal>
+const rest = experience.filter((e) => !e.role.toLowerCase().includes("intern"));
 
-        <div className="mt-14 space-y-10">
-          {experience.map((e, i) => (
-            <Reveal
-              key={`${e.company}-${e.role}`}
-              delay={i * 40}
-              className="grid gap-4 border-b border-line pb-10 last:border-b-0 md:grid-cols-[220px_1fr]"
+export function MoreExperience() {
+  if (rest.length === 0) return null;
+
+  return (
+    <Reveal as="div" className="border-t border-line py-14">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-gray">More experience</p>
+        <div className="space-y-8">
+          {rest.map((e) => (
+            <div
+              key={e.company}
+              className="grid gap-3 border-b border-line pb-8 last:border-b-0 md:grid-cols-[220px_1fr]"
             >
               <div>
                 <h3 className="font-display font-semibold text-paper">{e.company}</h3>
@@ -34,10 +31,10 @@ export function Experience() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </div>
           ))}
         </div>
       </div>
-    </section>
+    </Reveal>
   );
 }
