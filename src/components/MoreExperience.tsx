@@ -9,7 +9,7 @@ export function MoreExperience() {
   return (
     <section className="border-t border-line py-16">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <p className="font-mono text-label mb-8 font-semibold uppercase text-gray">More experience</p>
+        <p className="font-mono text-label mb-8 font-semibold uppercase text-orange">More experience</p>
         <div className="space-y-4">
           {rest.map((e, i) => (
             <Reveal
