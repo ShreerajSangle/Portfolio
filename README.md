@@ -38,8 +38,8 @@ src/
   App.tsx       router setup + persistent Nav/Footer, mobile-menu inert handling
 public/
   favicon.svg, og-image.png
-  404.html, spa-redirect.js   GitHub Pages SPA fallback for direct /projects/:slug links
-.github/workflows/deploy-pages.yml   GitHub Pages deployment
+.github/workflows/ci.yml             Lint, build, dependency audit, secret scan
+.github/dependabot.yml               Weekly dependency update PRs
 vercel.json                          Vercel deployment config
 ```
 
@@ -60,25 +60,11 @@ All copy, project details, experience, skills, and contact info live in `src/dat
 ## Branch strategy
 
 - `test` — active development branch; all changes land here first
-- `main` — production branch; deployed automatically via GitHub Actions to GitHub Pages, and via Vercel's Git integration
+- `main` — production branch; deployed automatically via Vercel's Git integration
 
 Merge `test` → `main` only after verifying the build (`npm run build`) and manually checking the site.
 
 ## Deployment
-
-### GitHub Pages
-
-A workflow at `.github/workflows/deploy-pages.yml` builds and deploys the site to GitHub Pages on every push to `main`.
-
-One-time setup in the repository:
-
-1. Go to **Settings → Pages**.
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. Push to `main` — the workflow builds with `VITE_BASE_PATH=/<repo-name>/` (set automatically from the repository name) and publishes `dist/` to Pages.
-
-The site will be available at `https://<username>.github.io/<repo-name>/`.
-
-Because the site now uses client-side routing (`/projects/:slug` case-study pages), a direct load or refresh of one of those URLs would normally 404 on GitHub Pages (it only serves static files, no server rewrite). `public/404.html` + `public/spa-redirect.js` handle this with the standard [spa-github-pages](https://github.com/rafgraph/spa-github-pages) redirect trick — no action needed, it's already wired up. Vercel doesn't need this; `vercel.json`'s rewrite covers it directly.
 
 ### Vercel
 
@@ -88,9 +74,13 @@ The repo includes `vercel.json` so Vercel needs no manual configuration:
 2. Vercel detects the Vite framework automatically (build command `npm run build`, output directory `dist`).
 3. Set the **Production Branch** to `main` in Project Settings → Git, so deployments track `main` (development can still be previewed from `test` via Vercel's automatic PR/branch previews).
 
-`vercel.json` also sets security headers (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) on every response. These only take effect on Vercel — GitHub Pages does not support custom response headers, so the GitHub Pages deployment serves without them.
+`vercel.json` also sets security headers (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) on every response. The CSP allows only same-origin scripts, styles, fonts and requests, with no inline code — adding a third-party script, embed, analytics tool or form means updating it there first.
 
-No environment variables are required for the Vercel build — `VITE_BASE_PATH` defaults to `/`, which is correct for a root domain deployment.
+No environment variables are required for the Vercel build. Anything prefixed `VITE_` is compiled into the public bundle, so never put a secret in one.
+
+## Security checks
+
+CI runs on every push and pull request: lint and build, `npm audit` (fails on high or critical), and a [gitleaks](https://github.com/gitleaks/gitleaks) scan of the full git history.
 
 ## Notes on content
 
