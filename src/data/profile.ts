@@ -94,43 +94,29 @@ export const education: EducationItem[] = [
 
 export type Project = {
   slug: string;
-  number: string;
   title: string;
   subtitle: string;
-  /** One-line outcome shown on compact cards (homepage, more-work list). */
+  /** One-line outcome, shown on the homepage and used in the page description. */
   oneLiner: string;
-  /** Single standout stat shown on the featured card, e.g. "92.5% accuracy". */
+  /** Single standout stat shown on the gradient panel, e.g. "92.5% accuracy". */
   headlineMetric?: string;
   /** Full case-study description, shown only on the project detail page. */
   description: string;
-  /** Optional real screenshot/mockup — path under public/, e.g. "/projects/job-tracker.png".
-   * Falls back to the gradient banner when unset. Add real product images here
-   * as they become available; nothing here should ever be a placeholder or
-   * a fabricated screenshot. */
-  image?: string;
+  /** Optional real screenshot under public/, e.g. "/projects/job-tracker.webp".
+   * Export it about 2000px wide as WebP and give its pixel size, so the page
+   * reserves the space. Falls back to the gradient panel when unset. */
+  image?: { src: string; width: number; height: number; alt: string };
   results?: string[];
   tech: string[];
   links?: { label: string; href: string }[];
   gradient: string;
-  /** Featured projects get a full card on the homepage; others go in "More work". */
+  /** Featured projects get a large panel on the homepage; the rest are listed under "More work". */
   featured: boolean;
 };
-
-/** Shared gradient family — reused by Skills and Experience so every
- * "dedicated card" section across the site draws from the same palette
- * Projects uses, instead of introducing new colors per section. */
-export const accentGradients = [
-  "from-[#1a0500] via-[#c10801] to-[#f16001]",
-  "from-[#000000] via-[#4a1a00] to-[#e85002]",
-  "from-[#0a0a0a] via-[#5c2e00] to-[#6b4526]",
-  "from-[#000000] via-[#c10801] to-[#333333]",
-  "from-[#050505] via-[#333333] to-[#646464]",
-] as const;
 
 export const projects: Project[] = [
   {
     slug: "mental-health-assistant",
-    number: "01",
     title: "Multimodal Mental Health Assistant",
     subtitle: "Real-Time Risk-Detection & Triage System — MSc Thesis",
     oneLiner: "A production-style multimodal ML system for real-time mental-health risk detection and triage.",
@@ -148,7 +134,6 @@ export const projects: Project[] = [
   },
   {
     slug: "stock-market-prediction",
-    number: "02",
     title: "Multi-Horizon Stock Market Prediction System",
     subtitle: "Comparative Forecasting Engine — ARIMA, XGBoost & LSTM-Attention",
     oneLiner: "A hybrid forecasting engine benchmarking ARIMA, XGBoost, and LSTM-Attention on 50 S&P 500 equities.",
@@ -164,7 +149,7 @@ export const projects: Project[] = [
     links: [
       {
         label: "GitHub",
-        href: "https://github.com/ShreerajSangle/Multi--Horizon-Stock-Price-Forecasting-using-ARIMA-XGBoost-and-LSTM",
+        href: "https://github.com/ShreerajSangle/Multi--Horizon-Stock-Price-Forecasting-using-ARIMA-XGBoost-and-LSTM.",
       },
     ],
     gradient: "from-[#050505] via-[#333333] to-[#646464]",
@@ -172,7 +157,6 @@ export const projects: Project[] = [
   },
   {
     slug: "dublin-bike-traffic",
-    number: "03",
     title: "Dublin City Bicycle Traffic Forecasting",
     subtitle: "Time-Series Analysis for Evidence-Based Urban Mobility Planning",
     oneLiner: "Forecasting Dublin cycling volumes from 12 sensor locations to support urban mobility planning.",
@@ -196,11 +180,9 @@ export const projects: Project[] = [
   },
   {
     slug: "job-tracker",
-    number: "04",
     title: "AI Job Application Tracker",
     subtitle: "Full-Stack Job Search App with LLM-Powered Auto-Fill",
     oneLiner: "A self-directed full-stack app that auto-fills job applications with an LLM, live and on GitHub.",
-    headlineMetric: "Live demo",
     description:
       "A self-directed full-stack web app to track job applications, iterated across AI auto-fill, security hardening, and an Apple-style UI redesign work-stream.",
     results: [
@@ -217,7 +199,6 @@ export const projects: Project[] = [
   },
   {
     slug: "closet-iq",
-    number: "05",
     title: "Closet IQ",
     subtitle: "AI-Assisted Wardrobe & Outfit Recommendation App",
     oneLiner: "A wardrobe organiser recommending outfits by seasonal colour theory, occasion, and weather.",
@@ -233,7 +214,6 @@ export const projects: Project[] = [
   },
   {
     slug: "comet",
-    number: "06",
     title: "COMET",
     subtitle: "Interactive Brand Campaign & E-Commerce Website",
     oneLiner: "An AI-tools-only animated e-commerce campaign site for a sneaker brand collaboration.",
@@ -256,16 +236,36 @@ export type ExperienceItem = {
   role: string;
   period: string;
   bullets: string[];
-  featured?: boolean;
 };
 
+/** Newest first. The homepage lists every role in this order. */
 export const experience: ExperienceItem[] = [
+  {
+    company: "Lidl Ireland",
+    location: "Bray, Ireland",
+    role: "Retail Analyst",
+    period: "2024/2025 – Present",
+    bullets: [
+      "Analyse weekly store KPI and trading reports against performance targets, identifying variances and interpreting their significance to provide store management with relevant insights for operational reviews and planning discussions.",
+      "Support workforce planning for a 6–7-person team, contributing staffing input alongside management and drawing on trading performance and frontline operational requirements to inform day-to-day staffing discussions.",
+      "Contribute to annual business planning by reviewing store performance findings with the management team, helping connect weekly trading results and target variances with longer-term operational priorities and staffing considerations.",
+      "Collaborate with store management to interpret KPI findings in the context of daily retail operations, contributing frontline observations to discussions about performance gaps and operational needs to support data-informed decision-making.",
+    ],
+  },
+  {
+    company: "Healthy Trends",
+    location: "Dublin, Ireland",
+    role: "Sales Assistant",
+    period: "Dec 2024 – Apr 2025",
+    bullets: [
+      "Sold non-prescription health products including vitamins, minerals (e.g. magnesium), supplements, and juices.",
+    ],
+  },
   {
     company: "Techigent Technologies",
     location: "Mumbai, India",
     role: "Data Analyst (Intern)",
     period: "Jan 2024 – Jun 2024",
-    featured: true,
     bullets: [
       "Pulled and consolidated records from CRM systems and offline sources (spreadsheet exports, flat files) across BFSI, pharma, and retail client accounts, building a repeatable extraction process for recurring reporting cycles.",
       "Used Power Query and Excel to standardise inconsistent field formats, deduplicate overlapping records, and reconcile mismatched entries across multiple source systems before reporting.",
@@ -273,33 +273,6 @@ export const experience: ExperienceItem[] = [
       "Worked hands-on with the Apollo Hospital account (pharma/healthcare) — performed ETL, cleaning, extraction, and visualisation in Excel/Python/SQL on operational and reporting data; data/reporting work only, non-clinical, no involvement in healthcare decision-making.",
       "Worked hands-on with the Bonkers Corner account (retail) — applied the same ETL/cleaning/visualisation workflow using Excel/Python/SQL to retail sales and operations data.",
       "Queried and validated data using SQL, cross-checking source-to-report consistency before hand-off to catch discrepancies ahead of client-facing deadlines.",
-    ],
-  },
-  {
-    company: "Poka Sensor Technologies",
-    location: "Khopoli, Maharashtra",
-    role: "Software Developer (Intern)",
-    period: "May 2023 – Oct 2023",
-    featured: true,
-    bullets: [
-      "Built REST API endpoints using FastAPI to expose sensor data and application logic to the frontend and to third-party integration partners.",
-      "Integrated a React frontend with backend APIs to surface industrial sensor data in a usable interface for internal and partner use.",
-      "Worked on industrial sensor integration — connecting hardware sensor data feeds into the software stack for downstream processing and display.",
-      "Handled third-party partner API integration, working through authentication, data-format mismatches, and integration testing to connect external systems.",
-      "Debugged and tested API endpoints and integration points across the sensor-to-application data pipeline.",
-      "Picked up FastAPI and an existing sensor-integration codebase quickly as an intern, contributing to a live, production-adjacent codebase within an industrial technology company.",
-    ],
-  },
-  {
-    company: "Pantech Solutions",
-    location: "Mumbai, India",
-    role: "Data Science (Intern)",
-    period: "Jun 2022 – Aug 2022",
-    featured: true,
-    bullets: [
-      "Trained and evaluated 3 supervised models (Logistic Regression, Random Forest, SVM) in scikit-learn on datasets of 10K–50K records, reaching up to 88% test accuracy.",
-      "Performed end-to-end EDA in Python (Pandas, Seaborn) covering feature engineering, outlier detection, and correlation analysis, lowering model training error by 15%.",
-      "Documented preprocessing steps, hyperparameters, and evaluation results for reproducibility.",
     ],
   },
   {
@@ -314,25 +287,28 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    company: "Healthy Trends",
-    location: "Dublin, Ireland",
-    role: "Sales Assistant",
-    period: "Dec 2024 – Apr 2025",
+    company: "Poka Sensor Technologies",
+    location: "Khopoli, Maharashtra",
+    role: "Software Developer (Intern)",
+    period: "May 2023 – Oct 2023",
     bullets: [
-      "Sold non-prescription health products including vitamins, minerals (e.g. magnesium), supplements, and juices.",
+      "Built REST API endpoints using FastAPI to expose sensor data and application logic to the frontend and to third-party integration partners.",
+      "Integrated a React frontend with backend APIs to surface industrial sensor data in a usable interface for internal and partner use.",
+      "Worked on industrial sensor integration — connecting hardware sensor data feeds into the software stack for downstream processing and display.",
+      "Handled third-party partner API integration, working through authentication, data-format mismatches, and integration testing to connect external systems.",
+      "Debugged and tested API endpoints and integration points across the sensor-to-application data pipeline.",
+      "Picked up FastAPI and an existing sensor-integration codebase quickly as an intern, contributing to a live, production-adjacent codebase within an industrial technology company.",
     ],
   },
   {
-    company: "Lidl Ireland",
-    location: "Bray, Ireland",
-    role: "Retail Analyst",
-    period: "2024/2025 – Present",
-    featured: true,
+    company: "Pantech Solutions",
+    location: "Mumbai, India",
+    role: "Data Science (Intern)",
+    period: "Jun 2022 – Aug 2022",
     bullets: [
-      "Analyse weekly store KPI and trading reports against performance targets, identifying variances and interpreting their significance to provide store management with relevant insights for operational reviews and planning discussions.",
-      "Support workforce planning for a 6–7-person team, contributing staffing input alongside management and drawing on trading performance and frontline operational requirements to inform day-to-day staffing discussions.",
-      "Contribute to annual business planning by reviewing store performance findings with the management team, helping connect weekly trading results and target variances with longer-term operational priorities and staffing considerations.",
-      "Collaborate with store management to interpret KPI findings in the context of daily retail operations, contributing frontline observations to discussions about performance gaps and operational needs to support data-informed decision-making.",
+      "Trained and evaluated 3 supervised models (Logistic Regression, Random Forest, SVM) in scikit-learn on datasets of 10K–50K records, reaching up to 88% test accuracy.",
+      "Performed end-to-end EDA in Python (Pandas, Seaborn) covering feature engineering, outlier detection, and correlation analysis, lowering model training error by 15%.",
+      "Documented preprocessing steps, hyperparameters, and evaluation results for reproducibility.",
     ],
   },
 ];
