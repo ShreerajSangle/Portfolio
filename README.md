@@ -39,7 +39,6 @@ src/
 public/
   favicon.svg, og-image.png
 .github/workflows/ci.yml             Lint, build, dependency audit, secret scan
-.github/dependabot.yml               Weekly dependency update PRs
 vercel.json                          Vercel deployment config
 ```
 
