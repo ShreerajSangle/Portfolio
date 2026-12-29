@@ -7,13 +7,11 @@ import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { ProjectDetail } from "./pages/ProjectDetail";
 
-const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
-
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <BrowserRouter basename={basename}>
+    <BrowserRouter>
       <ScrollToTop />
       <div className="min-h-screen bg-ink text-paper">
         <Nav open={menuOpen} onOpenChange={setMenuOpen} />
