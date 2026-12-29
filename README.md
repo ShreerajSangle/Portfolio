@@ -25,7 +25,8 @@ The homepage follows one fixed order, and the header, menu and footer use the sa
 ```
 src/
   components/       page sections, plus the proof pieces: ProofFigure (screenshots, recordings),
-                    WeekChart, ResultTables, Flow
+                    the interactive previews (PersonaPreview, OutfitPreview, WeekChart,
+                    HorizonPreview), ResultTables, Flow
   pages/            Home, ProjectDetail, NotFound
   data/profile.ts   all site copy
   data/evidence.ts  measured results behind the charts, each with its source
@@ -46,7 +47,7 @@ vercel.json             hosting config, security and cache headers
 
 Every claim on a project needs something a visitor can inspect: a real screenshot, a recording, a measured result with its source, or a diagram drawn from the code. Add a claim only together with its `Proof` in `src/data/profile.ts`. Use demo data in captures, and check them for names, emails and keys.
 
-Screenshots are saved as AVIF and WebP at the widths listed in `ProofFigure.tsx`, with a `-narrow` version for phones. Recordings are short, silent H.264 files that load only when played.
+The homepage previews are drawn in the site's own style from real project output in `src/data/evidence.ts`; say so in the caption. Screenshots are saved as AVIF and WebP at the widths listed in `src/data/shots.ts`, with a `-narrow` version for phones. Recordings are short, silent H.264 files that load only when played.
 
 A project without `lead` proof is listed at the end of the section by its description alone.
 

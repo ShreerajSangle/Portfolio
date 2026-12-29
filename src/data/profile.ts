@@ -96,7 +96,7 @@ export type Proof = { caption: string; source?: { label: string; href: string } 
   | { kind: "shot"; name: ShotName; alt: string }
   | { kind: "video"; name: "job-tracker-import" | "closet-iq-generate"; label: string }
   | { kind: "notebook"; alt: string }
-  | { kind: "week" | "horizons" | "latency" | "risk" }
+  | { kind: "week" | "personas" | "outfits" | "forecast" | "horizons" | "latency" | "risk" }
   | { kind: "flow"; steps: { title: string; detail: string }[] }
 );
 
@@ -143,9 +143,10 @@ export const projects: Project[] = [
     result: "Paste a link and the role, company, location and description fill themselves in, ready to review.",
     lead: {
       kind: "shot",
-      name: "job-tracker-import",
-      alt: "Add application form with role, company, location, source and job description filled in from a pasted link.",
-      caption: "The import form after reading a sample job page. Captured locally with demo data.",
+      name: "job-tracker-counter",
+      alt: "Job Application Counter screen. Days left 18, applied 19, rejections 6, interviews 0.",
+      caption:
+        "The app’s counter screen. It counts down the days left in your search and totals applications, rejections and interviews straight from your saved applications, so there is nothing to tally by hand.",
     },
     evidence: [
       {
@@ -207,12 +208,21 @@ export const projects: Project[] = [
     result:
       "With 10 simulated users at once, standard endpoints answered in 35–48 ms and AI chat in 1.45 seconds.",
     lead: {
-      kind: "shot",
-      name: "soulsense-personas",
-      alt: "SoulSense persona picker showing Dr. Sarah, Alex, Marcus and Maya, each with a role and a button to start a chat.",
-      caption: "The persona picker, captured from the app running locally. Each persona has its own prompt and memory.",
+      kind: "personas",
+      caption:
+        "Pick a companion to see its role and style. Redrawn for this page from the app’s persona picker; each one has its own prompt and memory.",
     },
     evidence: [
+      {
+        claim: "Four companions, one app",
+        detail: "People choose who they want to talk to. The choice sets the tone, the prompt and the memory for that chat.",
+        proof: {
+          kind: "shot",
+          name: "soulsense-personas",
+          alt: "SoulSense persona picker showing Dr. Sarah, Alex, Marcus and Maya, each with a role and a button to start a chat.",
+          caption: "The persona picker in the app, captured locally.",
+        },
+      },
       {
         claim: "Everyday requests stay under 50 ms",
         detail:
@@ -255,10 +265,9 @@ export const projects: Project[] = [
       "I designed the app from scratch and chose a rules-based engine over machine learning: it is fast, needs no training data, and every score can be explained.",
     result: "From 13 sample items, the engine scores every combination and returns 15 outfits, the best at 97 out of 100.",
     lead: {
-      kind: "shot",
-      name: "closet-iq-outfits",
-      alt: "Outfits page with 15 generated combinations. Each card shows top, bottom, shoes and jacket with a score, the first at 97.",
-      caption: "Outfits generated from the project’s own sample wardrobe. Captured locally.",
+      kind: "outfits",
+      caption:
+        "Pick an outfit to see its pieces, score and occasions. Drawn for this page from the engine’s real output for the sample wardrobe.",
     },
     evidence: [
       {
@@ -337,11 +346,22 @@ export const projects: Project[] = [
     result:
       "Shorter forecasts were more accurate: on Amazon, the typical error rose from $19 at 1 day to $26 at 20 days. Direction stayed near 50%, so this is a model comparison, not a trading signal.",
     lead: {
-      kind: "horizons",
-      caption: "Amazon test results, averaged across the three models. RMSE is the typical error in US dollars.",
+      kind: "forecast",
+      caption:
+        "Pick a horizon to compare the combined forecast for Amazon made on 14 April 2025. Bars show the 95% range, dots the forecast.",
       source: { label: "Results in the README", href: `${STOCK_REPO}#readme` },
     },
     evidence: [
+      {
+        claim: "Longer forecasts were less accurate",
+        detail:
+          "Error grew at every step. Direction stayed just under 50%, which is why I read this as a model comparison and not a trading signal.",
+        proof: {
+          kind: "horizons",
+          caption: "Amazon test results, averaged across the three models. Typical error is RMSE in US dollars.",
+          source: { label: "Results in the README", href: `${STOCK_REPO}#readme` },
+        },
+      },
       {
         claim: "One pipeline feeds every model",
         detail:
