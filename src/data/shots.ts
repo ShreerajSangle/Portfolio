@@ -6,10 +6,10 @@ type Shot = Size & { narrow?: Size; bleed?: boolean };
 
 export const shots = {
   "job-tracker-counter": {
-    width: 1468,
-    height: 966,
-    widths: [720, 1080, 1468],
-    narrow: { width: 1040, height: 966, widths: [480, 880] },
+    width: 2068,
+    height: 1360,
+    widths: [720, 1080, 1920],
+    narrow: { width: 1464, height: 1360, widths: [480, 880] },
     bleed: true,
   },
   "job-tracker-list": { width: 2560, height: 1600, widths: [960, 1440, 2240] },

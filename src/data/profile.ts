@@ -144,9 +144,9 @@ export const projects: Project[] = [
     lead: {
       kind: "shot",
       name: "job-tracker-counter",
-      alt: "Job Application Counter screen. Days left 18, applied 19, rejections 6, interviews 0.",
+      alt: "Job Application Counter screen. Days left 61, applied 13, rejections 2, interviews 4.",
       caption:
-        "The app’s counter screen. It counts down the days left in your search and totals applications, rejections and interviews straight from your saved applications, so there is nothing to tally by hand.",
+        "The app’s counter screen. It counts down the days left in your search and totals applications, rejections and interviews straight from your saved applications, so there is nothing to tally by hand. Shown with demo data.",
     },
     evidence: [
       {
