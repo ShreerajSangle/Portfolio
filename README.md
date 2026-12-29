@@ -12,31 +12,43 @@ Personal portfolio site for Shreeraj Sangle (AI & Full-Stack Product Builder), b
 
 ## Content structure
 
-The homepage runs from the quickest read to the deepest:
+The homepage follows one fixed order, and the header, menu and footer use the same list (`src/nav.ts`):
 
-- **Hero** and **QuickFacts** — positioning, two actions, four headline numbers
-- **Projects** — three featured projects as large panels, the rest under "More work"; each links to a case study at `/projects/:slug`
-- **Experience** — every role, newest first. The current one starts open; the others expand on click, or all at once
-- **Skills**, **About**, **Education** — plain, scannable text
-- **Contact** — email link, copy button, LinkedIn, GitHub
+- **Hero** and **QuickFacts** — positioning, two actions, three facts
+- **Experience** — internships, then Lidl, then the remaining roles. `/#role-lidl` and similar links open that role
+- **Skills** — grouped, each group linking to the project or role that shows it in use
+- **Projects** — problem, contribution and result beside the proof; each links to a case study at `/projects/:slug`
+- **Education**, **Contact**
 
 ## Project structure
 
 ```
 src/
-  components/       Nav, Hero, QuickFacts, Projects, Experience, Skills, About, Education,
-                    Contact, Footer, and small shared parts (Section, ProjectPanel, TermList, ...)
+  components/       page sections, plus the proof pieces: ProofFigure (screenshots, recordings),
+                    WeekChart, ResultTables, Flow
   pages/            Home, ProjectDetail, NotFound
-  data/profile.ts   all site content in one place
+  data/profile.ts   all site copy
+  data/evidence.ts  measured results behind the charts, each with its source
+  data/shots.ts     sizes of the screenshots
+  assets/proof/     compressed screenshots, recordings and posters
+  nav.ts            homepage sections, in order
   meta.ts           title, description and path of every page
   hooks/            useRouteMeta (head tags), useScrollManager (scroll and focus after navigation),
-                    useActiveSection (current item in the menu)
+                    useActiveSection (current item in the header)
   index.css         design tokens and styles
   entry-server.tsx  renders pages to HTML at build time
 scripts/prerender.mjs   writes one HTML file per page, 404.html, sitemap.xml, robots.txt
 public/                 favicons, og-image.jpg
 vercel.json             hosting config, security and cache headers
 ```
+
+## Project proof
+
+Every claim on a project needs something a visitor can inspect: a real screenshot, a recording, a measured result with its source, or a diagram drawn from the code. Add a claim only together with its `Proof` in `src/data/profile.ts`. Use demo data in captures, and check them for names, emails and keys.
+
+Screenshots are saved as AVIF and WebP at the widths listed in `ProofFigure.tsx`, with a `-narrow` version for phones. Recordings are short, silent H.264 files that load only when played.
+
+A project without `lead` proof is listed at the end of the section by its description alone.
 
 ## Prerendering
 
@@ -77,7 +89,7 @@ The repo includes `vercel.json` so Vercel needs no manual configuration:
 2. Vercel detects the Vite framework automatically (build command `npm run build`, output directory `dist`).
 3. Set the **Production Branch** to `main` in Project Settings → Git, so deployments track `main` (development can still be previewed from `test` via Vercel's automatic PR/branch previews).
 
-`vercel.json` also sets security headers (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) on every response. The CSP allows only same-origin scripts, styles, fonts and requests, with no inline code — adding a third-party script, embed, analytics tool or form means updating it there first.
+`vercel.json` also sets security headers (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) on every response. The CSP allows only same-origin scripts, styles, fonts, media and requests, with no inline code — adding a third-party script, embed, analytics tool or form means updating it there first.
 
 No environment variables are required for the Vercel build. Anything prefixed `VITE_` is compiled into the public bundle, so never put a secret in one.
 
@@ -87,4 +99,4 @@ CI runs on every push and pull request: lint and build, `npm audit` (fails on hi
 
 ## Notes on content
 
-A small number of details (phone number, additional languages, an exact current job title at Lidl) were not present in the source profile document and were intentionally left out or handled as safe placeholders rather than invented. Update `src/data/profile.ts` directly once confirmed.
+A small number of details (phone number, additional languages, the exact job title at Lidl) were not present in the source profile document and were intentionally left out or handled as safe placeholders rather than invented. Update `src/data/profile.ts` directly once confirmed.

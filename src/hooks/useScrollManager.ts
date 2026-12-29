@@ -59,7 +59,8 @@ export function useScrollManager() {
     const section = location.hash ? document.getElementById(location.hash.slice(1)) : null;
     if (section) {
       section.scrollIntoView({ behavior });
-      section.focus({ preventScroll: true });
+      // A role is a disclosure: its summary is the part that takes focus.
+      (section.querySelector<HTMLElement>(":scope > summary") ?? section).focus({ preventScroll: true });
       return;
     }
 

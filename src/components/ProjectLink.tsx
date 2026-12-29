@@ -5,9 +5,9 @@ import { Link, useNavigate } from "react-router-dom";
 type ProjectLinkProps = { slug: string; className?: string; children: ReactNode };
 
 /**
- * A link to a case study. Where the browser supports it, the project's
- * gradient panel grows into the page's own panel; everywhere else, and with
- * reduced motion, it is an ordinary link.
+ * A link to a case study. Where the browser supports it, the project's lead
+ * proof moves into place on the next page; everywhere else, and with reduced
+ * motion, it is an ordinary link.
  */
 export function ProjectLink({ slug, className, children }: ProjectLinkProps) {
   const navigate = useNavigate();
@@ -18,7 +18,7 @@ export function ProjectLink({ slug, className, children }: ProjectLinkProps) {
     if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     e.preventDefault();
-    e.currentTarget.querySelector("[data-panel]")?.classList.add("project-panel");
+    e.currentTarget.closest("[data-project]")?.querySelector("[data-panel]")?.classList.add("project-panel");
     document.startViewTransition(() => flushSync(() => navigate(to)));
   }
 
