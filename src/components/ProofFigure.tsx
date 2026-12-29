@@ -1,7 +1,10 @@
 import type { Proof } from "../data/profile";
-import { shots } from "../data/shots";
+import { shot } from "../data/shots";
 import { Flow } from "./Flow";
+import { HorizonPreview } from "./HorizonPreview";
 import { Icon } from "./Icon";
+import { OutfitPreview } from "./OutfitPreview";
+import { PersonaPreview } from "./PersonaPreview";
 import { HorizonTable, LatencyTable, RiskTable } from "./ResultTables";
 import { WeekChart } from "./WeekChart";
 
@@ -19,8 +22,7 @@ const srcSet = (name: string, widths: number[], format: string) =>
 type ShotProps = { proof: Extract<Proof, { kind: "shot" }>; sizes: string; eager: boolean };
 
 function Shot({ proof, sizes, eager }: ShotProps) {
-  const { width, height, narrow } = shots[proof.name];
-  const wide = [960, 1440, Math.min(width, 2240)];
+  const { width, height, widths, narrow } = shot(proof.name);
   return (
     <picture>
       {narrow &&
@@ -29,16 +31,16 @@ function Shot({ proof, sizes, eager }: ShotProps) {
             key={format}
             media="(max-width: 39.99rem)"
             type={`image/${format}`}
-            srcSet={srcSet(`${proof.name}-narrow`, [480, 880], format)}
+            srcSet={srcSet(`${proof.name}-narrow`, narrow.widths, format)}
             sizes="85vw"
             width={narrow.width}
             height={narrow.height}
           />
         ))}
-      <source type="image/avif" srcSet={srcSet(proof.name, wide, "avif")} sizes={sizes} />
+      <source type="image/avif" srcSet={srcSet(proof.name, widths, "avif")} sizes={sizes} />
       <img
-        src={url(`${proof.name}-1440.webp`)}
-        srcSet={srcSet(proof.name, wide, "webp")}
+        src={url(`${proof.name}-${widths[1]}.webp`)}
+        srcSet={srcSet(proof.name, widths, "webp")}
         sizes={sizes}
         width={width}
         height={height}
@@ -85,6 +87,12 @@ function Evidence({ proof, sizes, eager }: { proof: Proof; sizes: string; eager:
       );
     case "week":
       return <WeekChart />;
+    case "personas":
+      return <PersonaPreview />;
+    case "outfits":
+      return <OutfitPreview />;
+    case "forecast":
+      return <HorizonPreview />;
     case "horizons":
       return <HorizonTable />;
     case "latency":
@@ -93,6 +101,23 @@ function Evidence({ proof, sizes, eager }: { proof: Proof; sizes: string; eager:
       return <RiskTable />;
     case "flow":
       return <Flow steps={proof.steps} />;
+  }
+}
+
+/** Previews and charts sit on the site's own surfaces; captured screens get a mat. */
+function panelClass(proof: Proof, gradient: string) {
+  switch (proof.kind) {
+    case "shot":
+      return shot(proof.name).bleed ? "panel-bleed" : `panel-mat bg-linear-to-tr ${gradient}`;
+    case "video":
+    case "notebook":
+      return `panel-mat bg-linear-to-tr ${gradient}`;
+    case "personas":
+      return "panel-chart panel-ember";
+    case "outfits":
+      return "panel-chart panel-cream";
+    default:
+      return "panel-chart";
   }
 }
 
@@ -109,12 +134,11 @@ type ProofFigureProps = {
 
 /** One piece of evidence with the caption that says what it is. */
 export function ProofFigure({ proof, gradient, sizes, eager = false, lead = false }: ProofFigureProps) {
-  const captured = proof.kind === "shot" || proof.kind === "video" || proof.kind === "notebook";
   return (
     <figure className="proof">
       <div
         data-panel={lead || undefined}
-        className={`panel ${captured ? `panel-mat bg-linear-to-tr ${gradient}` : "panel-chart"}`}
+        className={`panel ${panelClass(proof, gradient)}`}
       >
         <Evidence proof={proof} sizes={sizes} eager={eager} />
       </div>

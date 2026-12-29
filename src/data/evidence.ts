@@ -34,3 +34,57 @@ export const riskChecks = [
   { text: "I'm stressed and overwhelmed with deadlines this week", emotion: "Anxiety", found: "stressed, overwhelmed", flags: "" },
   { text: "I feel hopeless, like I can't go on", emotion: "Despair", found: "hopeless, can't go on", flags: "hopeless, can't go on" },
 ];
+
+/** Stock project, AMZN_prediction.txt: combined forecast made on 14 April 2025. */
+export const amazonPrice = 182.12;
+export const amazonForecast = [
+  { days: 1, price: 169.0, low: 135.59, high: 202.41 },
+  { days: 5, price: 168.0, low: 134.05, high: 201.94 },
+  { days: 20, price: 174.31, low: 138.49, high: 210.13 },
+];
+
+/** SoulSense, client/src/pages/unified-home.tsx: the persona picker's own words. */
+export const personas = [
+  { name: "Dr. Sarah", role: "Clinical Psychologist", icon: "heart", quote: "Let’s explore what you’re feeling together" },
+  { name: "Alex", role: "Peer Support Friend", icon: "brain", quote: "I get it - life can be overwhelming sometimes" },
+  { name: "Marcus", role: "Life Coach & Mentor", icon: "target", quote: "Every challenge is a chance to grow stronger" },
+  { name: "Maya", role: "Mindfulness Guide", icon: "leaf", quote: "Take a breath. You’re exactly where you need to be" },
+] as const;
+
+/** Closet IQ, generateOutfits() run on the project's 13 sample items. Colours
+ * are the ones stored on each item. */
+const boots = { name: "Black Chelsea Boots", shape: "boots", color: "#1A1A1A" } as const;
+const bomber = { name: "Black Bomber Jacket", shape: "bomber", color: "#1A1A1A" } as const;
+const navyShirt = { name: "Navy Linen Shirt", shape: "shirt", color: "#1F305E" } as const;
+export const outfits = [
+  {
+    score: 97,
+    suits: "Casual, smart casual, date night, weekend",
+    items: [navyShirt, bomber, { name: "Slim Fit Blue Jeans", shape: "trousers", color: "#2B4C7E" }, boots],
+  },
+  {
+    score: 97,
+    suits: "Casual, smart casual, weekend",
+    items: [
+      { name: "White Plain Tee", shape: "tee", color: "#FFFFFF" },
+      bomber,
+      { name: "Black Skinny Jeans", shape: "trousers", color: "#1A1A1A" },
+      boots,
+    ],
+  },
+  {
+    score: 96,
+    suits: "Casual, smart casual, date night, weekend",
+    items: [navyShirt, bomber, { name: "Beige Chino Trousers", shape: "trousers", color: "#C8B89A" }, boots],
+  },
+  {
+    score: 92,
+    suits: "Casual, smart casual, weekend",
+    items: [
+      { name: "Grey Hoodie", shape: "hoodie", color: "#6B6B6B" },
+      bomber,
+      { name: "Grey Sweatpants", shape: "trousers", color: "#9E9E9E" },
+      boots,
+    ],
+  },
+] as const;
