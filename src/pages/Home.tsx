@@ -1,4 +1,3 @@
-import { About } from "../components/About";
 import { Contact } from "../components/Contact";
 import { Education } from "../components/Education";
 import { Experience } from "../components/Experience";
@@ -12,10 +11,9 @@ export function Home() {
     <>
       <Hero />
       <QuickFacts />
-      <Projects />
       <Experience />
       <Skills />
-      <About />
+      <Projects />
       <Education />
       <Contact />
     </>

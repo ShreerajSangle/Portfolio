@@ -1,6 +1,8 @@
 // All content sourced directly from Shreeraj Sangle's profile document.
 // Fields marked "placeholder" below are clearly labeled — no invented facts.
 
+import type { ShotName } from "./shots";
+
 export const profile = {
   name: "Shreeraj Sangle",
   roleShort: "AI & Full-Stack",
@@ -16,21 +18,18 @@ export const profile = {
     "MSc in Artificial Intelligence graduate combining machine learning engineering, full-stack product development, data analytics, and hands-on retail operations experience.",
 
   summary:
-    "Builds end-to-end AI and web products independently — from a real-time multimodal mental-health risk-detection system deployed with sub-200ms latency, to consumer-facing apps and interactive brand campaign websites — using Python, TypeScript/React, FastAPI, PostgreSQL/Supabase, and modern LLM APIs (OpenAI, Groq).",
+    "Builds end-to-end AI and web products independently — from an MSc-thesis mental-health assistant to consumer-facing apps and interactive brand campaign websites — using Python, TypeScript/React, FastAPI, PostgreSQL/Supabase, and modern LLM APIs (OpenAI, Groq).",
 
   grounding:
-    "Grounded in real operational experience: currently working as a Retail Analyst at Lidl Ireland (weekly KPI/trading analysis, workforce planning input, and annual business-planning contributions), with prior experience in data reporting internships across BFSI, pharma, and retail client accounts, and a freelance stint managing social media partnerships and sponsorship negotiation.",
+    "Grounded in real operational experience: Retail Analyst at Lidl Ireland (weekly KPI/trading analysis, workforce planning input, and annual business-planning contributions), with experience in data reporting internships across BFSI, pharma, and retail client accounts, and a freelance stint managing social media partnerships and sponsorship negotiation.",
 
   goal: "Actively job-searching across Data/BI Analyst and junior AI/ML Engineer roles — while building toward independent entrepreneurship in AI, sports, or agriculture technology, with an eventual return to India.",
 } as const;
 
-/** Quick facts strip — every value is directly backed by content elsewhere
- * on the site (project count, internship count, the mental-health
- * project's headline metric, and the MSc). No invented numbers. */
+/** Quick facts strip. Every value is backed by content elsewhere on the site. */
 export const quickFacts = [
-  { value: "6", label: "Projects shipped" },
   { value: "3", label: "Internships completed" },
-  { value: "92.5%", label: "Best model accuracy" },
+  { value: "6", label: "Projects shipped" },
   { value: "MSc AI", label: "National College of Ireland" },
 ] as const;
 
@@ -92,125 +91,272 @@ export const education: EducationItem[] = [
   },
 ];
 
+/** Something a visitor can inspect. The caption says what it shows and where it comes from. */
+export type Proof = { caption: string; source?: { label: string; href: string } } & (
+  | { kind: "shot"; name: ShotName; alt: string }
+  | { kind: "video"; name: "job-tracker-import" | "closet-iq-generate"; label: string }
+  | { kind: "notebook"; alt: string }
+  | { kind: "week" | "horizons" | "latency" | "risk" }
+  | { kind: "flow"; steps: { title: string; detail: string }[] }
+);
+
 export type Project = {
   slug: string;
   title: string;
   subtitle: string;
-  /** One-line outcome, shown on the homepage and used in the page description. */
+  /** One line, shown on the homepage and used in the page description. */
   oneLiner: string;
-  /** Single standout stat shown on the gradient panel, e.g. "92.5% accuracy". */
-  headlineMetric?: string;
-  /** Full case-study description, shown only on the project detail page. */
-  description: string;
-  /** Optional real screenshot under public/, e.g. "/projects/job-tracker.webp".
-   * Export it about 2000px wide as WebP and give its pixel size, so the page
-   * reserves the space. Falls back to the gradient panel when unset. */
-  image?: { src: string; width: number; height: number; alt: string };
-  results?: string[];
+  /** Used instead of the case study below when there is nothing to inspect yet. */
+  description?: string;
+  problem?: string;
+  contribution?: string;
+  /** The outcome in a sentence, shown beside the lead proof. */
+  result?: string;
+  /** The first thing a visitor sees, on the homepage and the case study. */
+  lead?: Proof;
+  /** Claims on the case study, each with the evidence that supports it. */
+  evidence?: { claim: string; detail: string; proof: Proof }[];
   tech: string[];
   links?: { label: string; href: string }[];
   gradient: string;
-  /** Featured projects get a large panel on the homepage; the rest are listed under "More work". */
-  featured: boolean;
 };
 
+const STOCK_REPO =
+  "https://github.com/ShreerajSangle/Multi--Horizon-Stock-Price-Forecasting-using-ARIMA-XGBoost-and-LSTM.";
+const BIKES_REPO = "https://github.com/ShreerajSangle/Annual-Bicycle-Counts-for-Key-Dublin-Locations-2023-";
+const JOBS_REPO = "https://github.com/ShreerajSangle/Job-Tracker";
+const CLOSET_REPO = "https://github.com/ShreerajSangle/Closet-IQ";
+
+/** Numbers below come from each project's own code, notebook or report. Add a
+ * claim only together with the proof for it. */
 export const projects: Project[] = [
   {
     slug: "mental-health-assistant",
-    title: "Multimodal Mental Health Assistant",
-    subtitle: "Real-Time Risk-Detection & Triage System — MSc Thesis",
-    oneLiner: "A production-style multimodal ML system for real-time mental-health risk detection and triage.",
-    headlineMetric: "92.5% accuracy",
-    description:
-      "Designed, trained, and deployed an end-to-end multimodal model for real-time mental-health risk detection and triage, built and served as a production-style application rather than a notebook-only exercise.",
-    results: [
-      "92.5% classification accuracy",
-      "Sub-200ms inference latency",
-      "Load-tested for reliability, with alerting on failure conditions",
+    title: "SoulSense Mental Health Assistant",
+    subtitle: "Persona-based support with risk flags — MSc thesis",
+    oneLiner: "A text-based mental-health companion with four AI personas and crisis-language flags.",
+    problem:
+      "Mental-health support is often costly or slow to reach, and most chatbots give no reason for what they say.",
+    contribution:
+      "I designed and built the whole app for my MSc thesis: the React interface, API servers, PostgreSQL schema, persona prompts, and the rule-based emotion and risk checks.",
+    result:
+      "With 10 simulated users at once, standard endpoints answered in 35–48 ms and AI chat in 1.45 seconds.",
+    lead: {
+      kind: "shot",
+      name: "soulsense-personas",
+      alt: "SoulSense persona picker showing Dr. Sarah, Alex, Marcus and Maya, each with a role and a button to start a chat.",
+      caption: "The persona picker, captured from the app running locally. Each persona has its own prompt and memory.",
+    },
+    evidence: [
+      {
+        claim: "Everyday requests stay under 50 ms",
+        detail:
+          "I load-tested the API with 1, 5 and 10 simulated users. Chat is slower because every reply waits for the language model.",
+        proof: { kind: "latency", caption: "Average response time in milliseconds, from table 6-4 of the thesis. Simulated load, not live users." },
+      },
+      {
+        claim: "It names the emotion and flags crisis language",
+        detail:
+          "A rule-based check reads each message before the reply is written, so the reason for a flag is always a visible phrase rather than a hidden score.",
+        proof: { kind: "risk", caption: "Actual output of the app’s detector on three sample sentences." },
+      },
+      {
+        claim: "Conversation, storage and AI are separate layers",
+        detail: "The language model can be swapped without touching the interface or the stored history.",
+        proof: {
+          kind: "flow",
+          caption: "Path of one chat message, drawn from the thesis architecture and the code.",
+          steps: [
+            { title: "Chat interface", detail: "React, TanStack Query" },
+            { title: "API server", detail: "Express routes validate the message and save it" },
+            { title: "Emotion and risk check", detail: "Rules find the emotion and any crisis phrases" },
+            { title: "Persona reply", detail: "Language model through OpenRouter, with that persona’s history" },
+            { title: "PostgreSQL", detail: "Reply, detected tone and session stored through Drizzle" },
+          ],
+        },
+      },
     ],
-    tech: ["FastAPI", "PostgreSQL", "Docker", "Multimodal ML"],
+    tech: ["React", "TypeScript", "Express", "FastAPI", "PostgreSQL", "LLM integration"],
     gradient: "from-[#1a0500] via-[#c10801] to-[#f16001]",
-    featured: true,
   },
   {
     slug: "stock-market-prediction",
     title: "Multi-Horizon Stock Market Prediction System",
-    subtitle: "Comparative Forecasting Engine — ARIMA, XGBoost & LSTM-Attention",
-    oneLiner: "A hybrid forecasting engine benchmarking ARIMA, XGBoost, and LSTM-Attention on 50 S&P 500 equities.",
-    headlineMetric: "62% directional accuracy",
-    description:
-      "Comparative forecasting engine benchmarking statistical and deep learning models on equity price series. Engineered a forecasting pipeline for 50 S&P 500 equities combining ARIMA, XGBoost, and LSTM-Attention models with Pandas-derived technical indicators (EMA, RSI, MACD), then exposed model outputs through a FastAPI service backed by PostgreSQL for repeatable batch scoring and historical prediction retrieval.",
-    results: [
-      "Achieved 62% directional accuracy on 5-day horizons with LSTM-Attention, outperforming the ARIMA baseline by 9 percentage points",
-      "Evaluated all models on RMSE, MAE, and directional accuracy under walk-forward validation, recording RMSE of 1.8% on normalised close prices",
-      "Exposed model outputs through a FastAPI service backed by PostgreSQL, enabling repeatable batch scoring and historical prediction retrieval",
-    ],
-    tech: ["Python", "XGBoost", "LSTM", "FastAPI", "PostgreSQL"],
-    links: [
+    subtitle: "Comparative forecasting — ARIMA, XGBoost & LSTM",
+    oneLiner: "Three forecasting models compared over 1, 5 and 20 days, for any of the 100 largest S&P 500 companies.",
+    problem: "How far ahead can price history alone forecast a stock?",
+    contribution:
+      "I built the data pipeline, engineered the technical indicators (EMA, RSI, MACD, Bollinger Bands), and trained and evaluated all three models on the same time-ordered split.",
+    result:
+      "On Amazon, the report’s worked example, error grew with the horizon and direction was right about 49% of the time: no edge over a coin toss.",
+    lead: {
+      kind: "horizons",
+      caption: "Amazon test results, averaged across the three models. RMSE is the typical error in US dollars.",
+      source: { label: "Results in the README", href: `${STOCK_REPO}#readme` },
+    },
+    evidence: [
       {
-        label: "GitHub",
-        href: "https://github.com/ShreerajSangle/Multi--Horizon-Stock-Price-Forecasting-using-ARIMA-XGBoost-and-LSTM.",
+        claim: "One pipeline feeds every model",
+        detail:
+          "It covers 384,400 daily rows from January 2010 to April 2025. Each model trains on the first 70% of a stock’s history and is tested on the last 30%.",
+        proof: {
+          kind: "flow",
+          caption: "Steps in the project notebook, in order.",
+          source: { label: "Open the notebook", href: `${STOCK_REPO}/blob/main/test_final.ipynb` },
+          steps: [
+            { title: "Collect", detail: "Daily prices for the top 100 companies by market value" },
+            { title: "Clean", detail: "Drop empty rows, fill gaps per company: 374,090 rows left" },
+            { title: "Add features", detail: "5 days of lags, RSI, EMA, MACD, Bollinger Bands" },
+            { title: "Train", detail: "ARIMA (5,1,0), XGBoost with 100 trees, LSTM with 50 units" },
+            { title: "Evaluate", detail: "RMSE, MAE and directional accuracy at 1, 5 and 20 days" },
+          ],
+        },
       },
     ],
+    tech: ["Python", "XGBoost", "LSTM", "TensorFlow", "Pandas"],
+    links: [{ label: "GitHub", href: STOCK_REPO }],
     gradient: "from-[#050505] via-[#333333] to-[#646464]",
-    featured: true,
   },
   {
     slug: "dublin-bike-traffic",
     title: "Dublin City Bicycle Traffic Forecasting",
     subtitle: "Time-Series Analysis for Evidence-Based Urban Mobility Planning",
-    oneLiner: "Forecasting Dublin cycling volumes from 12 sensor locations to support urban mobility planning.",
-    headlineMetric: "75%+ forecast accuracy",
-    description:
-      "Time-series analysis of city cycling volumes to support evidence-based urban mobility planning. Processed 15,000+ hourly cycling records from 12 sensor locations through a Pandas ETL pipeline with SQL-based outlier detection and temporal feature engineering, then benchmarked ARIMA, Holt-Winters, and Random Forest using time-series cross-validation.",
-    results: [
-      "Reached 75%+ forecasting accuracy with the tuned Random Forest model, benchmarked against ARIMA and Holt-Winters",
-      "Processed 15,000+ hourly cycling records from 12 sensor locations with SQL-based outlier detection and temporal feature engineering",
-      "Delivered 4 automated Power BI dashboards with seasonal heatmaps and trend analysis for non-technical stakeholders",
-    ],
-    tech: ["Python", "SQL", "Power BI", "ARIMA", "Random Forest"],
-    links: [
+    oneLiner: "Dublin’s 2023 cycling counts, analysed hour by hour to support urban mobility planning.",
+    problem: "Where and when do people cycle in Dublin, and can the pattern support planning decisions?",
+    contribution:
+      "I cleaned a year of hourly counts from 12 counters, handled outliers and gaps from counters out of service, and built ARIMA and Random Forest models.",
+    result:
+      "Weekday commuting stands out: Tuesday at 08:00 averages 1,190 cyclists an hour, more than twice the busiest weekend hour.",
+    lead: {
+      kind: "week",
+      caption: "Average cyclists per hour across the seven counters with a full year of data. Brighter means busier. Drawn for this page from the project’s 2023 dataset.",
+      source: { label: "Dataset and notebook", href: BIKES_REPO },
+    },
+    evidence: [
       {
-        label: "GitHub",
-        href: "https://github.com/ShreerajSangle/Annual-Bicycle-Counts-for-Key-Dublin-Locations-2023-",
+        claim: "Random Forest estimated the combined count closely",
+        detail:
+          "It scored an R² of 0.97 on the 20% of days it had not seen, with one reading per day. It estimates the total from the individual counters at the same moment, so this measures fit, not a forecast of future days.",
+        proof: {
+          kind: "notebook",
+          alt: "Scatter plot of actual against predicted total cyclists. The points sit close to the diagonal line of perfect prediction.",
+          caption: "Original chart from the project notebook.",
+          source: { label: "Open the notebook", href: `${BIKES_REPO}/blob/main/main.ipynb` },
+        },
       },
     ],
+    tech: ["Python", "Pandas", "ARIMA", "Random Forest", "Seaborn"],
+    links: [{ label: "GitHub", href: BIKES_REPO }],
     gradient: "from-[#000000] via-[#4a1a00] to-[#e85002]",
-    featured: true,
   },
   {
     slug: "job-tracker",
     title: "AI Job Application Tracker",
     subtitle: "Full-Stack Job Search App with LLM-Powered Auto-Fill",
-    oneLiner: "A self-directed full-stack app that auto-fills job applications with an LLM, live and on GitHub.",
-    description:
-      "A self-directed full-stack web app to track job applications, iterated across AI auto-fill, security hardening, and an Apple-style UI redesign work-stream.",
-    results: [
-      "Groq-powered auto-fill with near-zero latency",
-      "Full security & deployment audit, all findings remediated",
+    oneLiner: "A self-directed full-stack app that auto-fills job applications from a link, live and on GitHub.",
+    problem: "Tracking a job search means retyping every posting by hand and losing sight of what needs a follow-up.",
+    contribution:
+      "I built it end to end: the React app, the Supabase database and its access rules, and the import service that reads a job page and fills in the form.",
+    result: "Paste a link and the role, company, location and description fill themselves in, ready to review.",
+    lead: {
+      kind: "shot",
+      name: "job-tracker-import",
+      alt: "Add application form with role, company, location, source and job description filled in from a pasted link.",
+      caption: "The import form after reading a sample job page. Captured locally with demo data.",
+    },
+    evidence: [
+      {
+        claim: "A job link becomes a tracked application",
+        detail:
+          "The service reads structured data on the page first, then uses Groq to tidy it up when a key is set. Nothing is saved until you review it.",
+        proof: {
+          kind: "video",
+          name: "job-tracker-import",
+          label: "Recording: pasting a job link, importing its details and saving the application",
+          caption:
+            "Nine seconds, no sound. Recorded locally with demo companies; the details come from the app’s own page parser, without the Groq step.",
+        },
+      },
+      {
+        claim: "The pipeline is visible at a glance",
+        detail: "Every application has a status, and older ones are marked for a follow-up.",
+        proof: {
+          kind: "shot",
+          name: "job-tracker-list",
+          alt: "Applications table listing company, role, location, status and date, with filters for each status.",
+          caption: "Applications list with demo companies.",
+        },
+      },
+      {
+        claim: "Imports are checked before anything is fetched",
+        detail:
+          "Opening links supplied by users is risky for a server, so each request passes these steps. All 55 of the project’s automated tests pass (December 2026).",
+        proof: {
+          kind: "flow",
+          caption: "Drawn from the import service and the database migrations.",
+          source: { label: "Read the import code", href: `${JOBS_REPO}/tree/main/api` },
+          steps: [
+            { title: "Signed in?", detail: "The session is verified, and imports are rate-limited" },
+            { title: "Safe address?", detail: "Private and reserved network addresses are refused" },
+            { title: "Read the page", detail: "Structured data first, then the language model" },
+            { title: "Review and save", detail: "Database rules limit each person to their own rows" },
+          ],
+        },
+      },
     ],
     tech: ["React", "TypeScript", "Vite", "Tailwind", "Supabase", "Groq"],
     links: [
-      { label: "GitHub", href: "https://github.com/ShreerajSangle/Job-Tracker" },
       { label: "Live site", href: "https://job-tracker-iota-wheat.vercel.app/dashboard" },
+      { label: "GitHub", href: JOBS_REPO },
     ],
     gradient: "from-[#0a0a0a] via-[#333333] to-[#646464]",
-    featured: false,
   },
   {
     slug: "closet-iq",
     title: "Closet IQ",
     subtitle: "AI-Assisted Wardrobe & Outfit Recommendation App",
     oneLiner: "A wardrobe organiser recommending outfits by seasonal colour theory, occasion, and weather.",
-    description:
-      "A wardrobe organiser that recommends complete outfits based on skin tone (seasonal colour theory), occasion, and weather — architected from scratch, choosing a rules-based engine over ML for a fast, no-bloat MVP.",
-    results: [
-      "600-line rules-based outfit scoring engine",
-      "Google OAuth / magic-link auth, direct-to-storage uploads",
+    problem: "Knowing which of your own clothes work together, for your colouring, the occasion and the weather.",
+    contribution:
+      "I designed the app from scratch and chose a rules-based engine over machine learning: it is fast, needs no training data, and every score can be explained.",
+    result: "From 13 sample items, the engine scores every combination and returns 15 outfits, the best at 97 out of 100.",
+    lead: {
+      kind: "shot",
+      name: "closet-iq-outfits",
+      alt: "Outfits page with 15 generated combinations. Each card shows top, bottom, shoes and jacket with a score, the first at 97.",
+      caption: "Outfits generated from the project’s own sample wardrobe. Captured locally.",
+    },
+    evidence: [
+      {
+        claim: "Outfits come from the wardrobe in one step",
+        detail: "Generation runs in the browser, so results appear at once and can be filtered by occasion.",
+        proof: {
+          kind: "video",
+          name: "closet-iq-generate",
+          label: "Recording: opening the wardrobe, generating outfits and filtering them by occasion",
+          caption: "No sound. Recorded locally with the project’s 13 sample items.",
+        },
+      },
+      {
+        claim: "The scoring is readable, not a black box",
+        detail: "The engine is 535 lines of plain rules, so any score can be traced back to the rule behind it.",
+        proof: {
+          kind: "flow",
+          caption: "What the outfit engine does, in order.",
+          source: { label: "Read the engine", href: `${CLOSET_REPO}/blob/main/src/lib/outfitGenerator.ts` },
+          steps: [
+            { title: "Combine", detail: "Every top, bottom and shoe, with and without a jacket" },
+            { title: "Rule out", detail: "Pairings that clash or cannot be layered" },
+            { title: "Score", detail: "Colour, skin tone, pattern, shoes and style, out of 100" },
+            { title: "Keep the best", detail: "Scores of 70 and above, with at most three per top" },
+            { title: "Label", detail: "Occasions worked out from the finished outfit" },
+          ],
+        },
+      },
     ],
-    tech: ["React 19", "TanStack", "Supabase", "Appwrite", "Groq"],
+    tech: ["React 19", "TanStack", "Supabase", "Groq", "Tailwind"],
+    links: [{ label: "GitHub", href: CLOSET_REPO }],
     gradient: "from-[#0a0a0a] via-[#5c2e00] to-[#6b4526]",
-    featured: false,
   },
   {
     slug: "comet",
@@ -219,18 +365,14 @@ export const projects: Project[] = [
     oneLiner: "An AI-tools-only animated e-commerce campaign site for a sneaker brand collaboration.",
     description:
       "An AI-tools-only marketing/product build: a high-end, animated e-commerce campaign site for a sneaker brand themed around an urban endless-runner universe, with a Subway Surfers brand collaboration.",
-    results: [
-      "Animated preloader, parallax hero, hover-driven reveals",
-      "Six-way carousel-driven colour theming across collaborations",
-      "Razorpay checkout integration",
-    ],
     tech: ["Supabase", "Razorpay", "Veo 3.1", "Suno AI", "Captions"],
     gradient: "from-[#000000] via-[#c10801] to-[#333333]",
-    featured: false,
   },
 ];
 
 export type ExperienceItem = {
+  /** Used in links such as /#role-techigent. */
+  id: string;
   company: string;
   location: string;
   role: string;
@@ -238,77 +380,93 @@ export type ExperienceItem = {
   bullets: string[];
 };
 
-/** Newest first. The homepage lists every role in this order. */
-export const experience: ExperienceItem[] = [
+/** Shown in exactly this order: internships, then Lidl, then the remaining roles. */
+export const experience: { title: string; roles: ExperienceItem[] }[] = [
   {
-    company: "Lidl Ireland",
-    location: "Bray, Ireland",
-    role: "Retail Analyst",
-    period: "2024/2025 – Present",
-    bullets: [
-      "Analyse weekly store KPI and trading reports against performance targets, identifying variances and interpreting their significance to provide store management with relevant insights for operational reviews and planning discussions.",
-      "Support workforce planning for a 6–7-person team, contributing staffing input alongside management and drawing on trading performance and frontline operational requirements to inform day-to-day staffing discussions.",
-      "Contribute to annual business planning by reviewing store performance findings with the management team, helping connect weekly trading results and target variances with longer-term operational priorities and staffing considerations.",
-      "Collaborate with store management to interpret KPI findings in the context of daily retail operations, contributing frontline observations to discussions about performance gaps and operational needs to support data-informed decision-making.",
+    title: "Internships",
+    roles: [
+      {
+        id: "techigent",
+        company: "Techigent Technologies",
+        location: "Mumbai, India",
+        role: "Data Analyst (Intern)",
+        period: "Jan 2024 – Jun 2024",
+        bullets: [
+          "Pulled and consolidated records from CRM systems and offline sources (spreadsheet exports, flat files) across BFSI, pharma, and retail client accounts, building a repeatable extraction process for recurring reporting cycles.",
+          "Used Power Query and Excel to standardise inconsistent field formats, deduplicate overlapping records, and reconcile mismatched entries across multiple source systems before reporting.",
+          "Built and maintained Power BI dashboards and reports delivering management information (MI) to client stakeholders, turning raw operational/transactional data into recurring, business-ready reporting packs.",
+          "Worked hands-on with the Apollo Hospital account (pharma/healthcare) — performed ETL, cleaning, extraction, and visualisation in Excel/Python/SQL on operational and reporting data; data/reporting work only, non-clinical, no involvement in healthcare decision-making.",
+          "Worked hands-on with the Bonkers Corner account (retail) — applied the same ETL/cleaning/visualisation workflow using Excel/Python/SQL to retail sales and operations data.",
+          "Queried and validated data using SQL, cross-checking source-to-report consistency before hand-off to catch discrepancies ahead of client-facing deadlines.",
+        ],
+      },
+      {
+        id: "poka",
+        company: "Poka Sensor Technologies",
+        location: "Khopoli, Maharashtra",
+        role: "Software Developer (Intern)",
+        period: "May 2023 – Oct 2023",
+        bullets: [
+          "Built REST API endpoints using FastAPI to expose sensor data and application logic to the frontend and to third-party integration partners.",
+          "Integrated a React frontend with backend APIs to surface industrial sensor data in a usable interface for internal and partner use.",
+          "Worked on industrial sensor integration — connecting hardware sensor data feeds into the software stack for downstream processing and display.",
+          "Handled third-party partner API integration, working through authentication, data-format mismatches, and integration testing to connect external systems.",
+          "Debugged and tested API endpoints and integration points across the sensor-to-application data pipeline.",
+          "Picked up FastAPI and an existing sensor-integration codebase quickly as an intern, contributing to a live, production-adjacent codebase within an industrial technology company.",
+        ],
+      },
+      {
+        id: "pantech",
+        company: "Pantech Solutions",
+        location: "Mumbai, India",
+        role: "Data Science (Intern)",
+        period: "Jun 2022 – Aug 2022",
+        bullets: [
+          "Trained and evaluated 3 supervised models (Logistic Regression, Random Forest, SVM) in scikit-learn on datasets of 10K–50K records, reaching up to 88% test accuracy.",
+          "Performed end-to-end EDA in Python (Pandas, Seaborn) covering feature engineering, outlier detection, and correlation analysis, lowering model training error by 15%.",
+          "Documented preprocessing steps, hyperparameters, and evaluation results for reproducibility.",
+        ],
+      },
     ],
   },
   {
-    company: "Healthy Trends",
-    location: "Dublin, Ireland",
-    role: "Sales Assistant",
-    period: "Dec 2024 – Apr 2025",
-    bullets: [
-      "Sold non-prescription health products including vitamins, minerals (e.g. magnesium), supplements, and juices.",
-    ],
-  },
-  {
-    company: "Techigent Technologies",
-    location: "Mumbai, India",
-    role: "Data Analyst (Intern)",
-    period: "Jan 2024 – Jun 2024",
-    bullets: [
-      "Pulled and consolidated records from CRM systems and offline sources (spreadsheet exports, flat files) across BFSI, pharma, and retail client accounts, building a repeatable extraction process for recurring reporting cycles.",
-      "Used Power Query and Excel to standardise inconsistent field formats, deduplicate overlapping records, and reconcile mismatched entries across multiple source systems before reporting.",
-      "Built and maintained Power BI dashboards and reports delivering management information (MI) to client stakeholders, turning raw operational/transactional data into recurring, business-ready reporting packs.",
-      "Worked hands-on with the Apollo Hospital account (pharma/healthcare) — performed ETL, cleaning, extraction, and visualisation in Excel/Python/SQL on operational and reporting data; data/reporting work only, non-clinical, no involvement in healthcare decision-making.",
-      "Worked hands-on with the Bonkers Corner account (retail) — applied the same ETL/cleaning/visualisation workflow using Excel/Python/SQL to retail sales and operations data.",
-      "Queried and validated data using SQL, cross-checking source-to-report consistency before hand-off to catch discrepancies ahead of client-facing deadlines.",
-    ],
-  },
-  {
-    company: "Freelance",
-    location: "Remote",
-    role: "Social Media & Partnerships Manager",
-    period: "2022 – 2024",
-    bullets: [
-      "Managed end-to-end coordination of brand sponsorship engagements — negotiating terms, tracking deliverables, liaising between client and external brand partners.",
-      "Maintained invoicing and payment tracking across multiple concurrent sponsorship deals.",
-      "Tracked growth and engagement analytics across campaigns and reported results back to the client and partners.",
-    ],
-  },
-  {
-    company: "Poka Sensor Technologies",
-    location: "Khopoli, Maharashtra",
-    role: "Software Developer (Intern)",
-    period: "May 2023 – Oct 2023",
-    bullets: [
-      "Built REST API endpoints using FastAPI to expose sensor data and application logic to the frontend and to third-party integration partners.",
-      "Integrated a React frontend with backend APIs to surface industrial sensor data in a usable interface for internal and partner use.",
-      "Worked on industrial sensor integration — connecting hardware sensor data feeds into the software stack for downstream processing and display.",
-      "Handled third-party partner API integration, working through authentication, data-format mismatches, and integration testing to connect external systems.",
-      "Debugged and tested API endpoints and integration points across the sensor-to-application data pipeline.",
-      "Picked up FastAPI and an existing sensor-integration codebase quickly as an intern, contributing to a live, production-adjacent codebase within an industrial technology company.",
-    ],
-  },
-  {
-    company: "Pantech Solutions",
-    location: "Mumbai, India",
-    role: "Data Science (Intern)",
-    period: "Jun 2022 – Aug 2022",
-    bullets: [
-      "Trained and evaluated 3 supervised models (Logistic Regression, Random Forest, SVM) in scikit-learn on datasets of 10K–50K records, reaching up to 88% test accuracy.",
-      "Performed end-to-end EDA in Python (Pandas, Seaborn) covering feature engineering, outlier detection, and correlation analysis, lowering model training error by 15%.",
-      "Documented preprocessing steps, hyperparameters, and evaluation results for reproducibility.",
+    title: "Other roles",
+    roles: [
+      {
+        id: "lidl",
+        company: "Lidl Ireland",
+        location: "Bray, Ireland",
+        role: "Retail Analyst",
+        period: "2024/2025 – Sep 2026",
+        bullets: [
+          "Analysed weekly store KPI and trading reports against performance targets, identifying variances and interpreting their significance to provide store management with relevant insights for operational reviews and planning discussions.",
+          "Supported workforce planning for a 6–7-person team, contributing staffing input alongside management and drawing on trading performance and frontline operational requirements to inform day-to-day staffing discussions.",
+          "Contributed to annual business planning by reviewing store performance findings with the management team, helping connect weekly trading results and target variances with longer-term operational priorities and staffing considerations.",
+          "Collaborated with store management to interpret KPI findings in the context of daily retail operations, contributing frontline observations to discussions about performance gaps and operational needs to support data-informed decision-making.",
+        ],
+      },
+      {
+        id: "healthy-trends",
+        company: "Healthy Trends",
+        location: "Dublin, Ireland",
+        role: "Sales Assistant",
+        period: "Dec 2024 – Apr 2025",
+        bullets: [
+          "Sold non-prescription health products including vitamins, minerals (e.g. magnesium), supplements, and juices.",
+        ],
+      },
+      {
+        id: "freelance",
+        company: "Freelance",
+        location: "Remote",
+        role: "Social Media & Partnerships Manager",
+        period: "2022 – 2024",
+        bullets: [
+          "Managed end-to-end coordination of brand sponsorship engagements — negotiating terms, tracking deliverables, liaising between client and external brand partners.",
+          "Maintained invoicing and payment tracking across multiple concurrent sponsorship deals.",
+          "Tracked growth and engagement analytics across campaigns and reported results back to the client and partners.",
+        ],
+      },
     ],
   },
 ];
@@ -316,6 +474,10 @@ export const experience: ExperienceItem[] = [
 export const skillGroups = [
   {
     title: "Programming & Databases",
+    evidence: [
+      { label: "Stock prediction", to: "/projects/stock-market-prediction", shows: "Python, Pandas, NumPy" },
+      { label: "Job tracker", to: "/projects/job-tracker", shows: "TypeScript, SQL, PostgreSQL" },
+    ],
     items: [
       "Python",
       "SQL",
@@ -332,6 +494,10 @@ export const skillGroups = [
   },
   {
     title: "Data & Analytics",
+    evidence: [
+      { label: "Techigent internship", to: "/#role-techigent", shows: "ETL, Power Query, Excel" },
+      { label: "Dublin bicycles", to: "/projects/dublin-bike-traffic", shows: "Cleansing, EDA, ARIMA" },
+    ],
     items: [
       "ETL Pipelines",
       "Data Modelling",
@@ -346,6 +512,10 @@ export const skillGroups = [
   },
   {
     title: "BI & Reporting",
+    evidence: [
+      { label: "Techigent internship", to: "/#role-techigent", shows: "Power BI, client reporting" },
+      { label: "Dublin bicycles", to: "/projects/dublin-bike-traffic", shows: "Matplotlib, Seaborn" },
+    ],
     items: [
       "Power BI",
       "Tableau",
@@ -359,6 +529,11 @@ export const skillGroups = [
   },
   {
     title: "Machine Learning & AI",
+    evidence: [
+      { label: "Stock prediction", to: "/projects/stock-market-prediction", shows: "XGBoost, LSTM, TensorFlow" },
+      { label: "SoulSense", to: "/projects/mental-health-assistant", shows: "LLM integration, prompts" },
+      { label: "Pantech internship", to: "/#role-pantech", shows: "Supervised learning, scikit-learn" },
+    ],
     items: [
       "Supervised/Unsupervised Learning",
       "Deep Learning (CNNs, LSTM, Transformers)",
@@ -376,6 +551,11 @@ export const skillGroups = [
   },
   {
     title: "Software & Cloud",
+    evidence: [
+      { label: "Job tracker", to: "/projects/job-tracker", shows: "React, Supabase, Vercel" },
+      { label: "Closet IQ", to: "/projects/closet-iq", shows: "TanStack, Google OAuth" },
+      { label: "Poka internship", to: "/#role-poka", shows: "FastAPI, partner APIs" },
+    ],
     items: [
       "REST APIs (FastAPI, Flask)",
       "React (18/19)",
@@ -397,6 +577,10 @@ export const skillGroups = [
   },
   {
     title: "Ways of Working",
+    evidence: [
+      { label: "Techigent internship", to: "/#role-techigent", shows: "Stakeholder reporting" },
+      { label: "Pantech internship", to: "/#role-pantech", shows: "Technical documentation" },
+    ],
     items: ["Agile/Scrum", "Jira", "Confluence", "Technical Documentation", "Stakeholder Reporting"],
   },
 ] as const;

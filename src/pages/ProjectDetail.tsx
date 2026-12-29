@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { ProjectLink } from "../components/ProjectLink";
-import { ProjectPanel } from "../components/ProjectPanel";
+import { ProjectLinks } from "../components/ProjectLinks";
+import { ProofFigure } from "../components/ProofFigure";
 import { TermList } from "../components/TermList";
 import { projects } from "../data/profile";
 import { NotFound } from "./NotFound";
@@ -13,6 +14,11 @@ export function ProjectDetail() {
 
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
+  const story = [
+    ["Problem", project.problem],
+    ["What I did", project.contribution],
+    ["Result", project.result],
+  ];
 
   return (
     <article className="wrap pt-24 pb-20 sm:pt-28 sm:pb-28">
@@ -23,52 +29,70 @@ export function ProjectDetail() {
       <header className="mt-6">
         <h1 className="text-title max-w-[20ch]">{project.title}</h1>
         <p className="text-lead mt-4 max-w-[52ch] text-gray-light">{project.subtitle}</p>
+        {project.links && (
+          <p className="mt-4 flex flex-wrap gap-x-6">
+            <ProjectLinks project={project} />
+          </p>
+        )}
       </header>
 
-      <div className="project-panel mt-10 sm:mt-14">
-        {project.image ? (
-          <img {...project.image} fetchPriority="high" className="h-auto w-full rounded-panel" />
-        ) : (
-          <ProjectPanel project={project} wide />
-        )}
-      </div>
-
-      <div className="mt-12 grid grid-cols-1 gap-x-16 gap-y-12 sm:mt-16 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-        <div className="max-w-[65ch]">
-          <p className="text-lead">{project.description}</p>
-          {project.results && (
-            <>
-              <h2 className="text-h4 mt-12">Results</h2>
-              <ul className="bullets mt-4 text-gray-light">
-                {project.results.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-
-        <div className="space-y-10">
-          <div>
-            <h2 className="text-h4">Tech</h2>
-            <TermList items={project.tech} className="mt-3 text-gray-light" />
+      {project.lead ? (
+        <section
+          aria-label="Summary"
+          className="mt-10 grid grid-cols-1 items-start gap-x-12 gap-y-10 sm:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]"
+        >
+          {/* Keyed, so a chart starts fresh when one case study leads to another. */}
+          <ProofFigure
+            key={project.slug}
+            eager
+            lead
+            proof={project.lead}
+            gradient={project.gradient}
+            sizes="(min-width: 75rem) 44rem, (min-width: 64rem) 60vw, 90vw"
+          />
+          <div className="space-y-6">
+            {story.map(([title, text]) => (
+              <div key={title}>
+                <h2 className="text-h4">{title}</h2>
+                <p className={`mt-1 max-w-[60ch] ${title === "Result" ? "" : "text-gray-light"}`}>{text}</p>
+              </div>
+            ))}
           </div>
-          {project.links && (
-            <div>
-              <h2 className="text-h4">Links</h2>
-              <ul className="mt-1">
-                {project.links.map((l) => (
-                  <li key={l.href}>
-                    <a href={l.href} target="_blank" rel="noreferrer" className="link tap gap-1">
-                      {l.label} <Icon name="external" className="size-4" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
+        </section>
+      ) : (
+        <p className="text-lead mt-10 max-w-[60ch]">{project.description}</p>
+      )}
+
+      {project.evidence && (
+        <section aria-labelledby="evidence-title" className="mt-24 sm:mt-32">
+          <h2 id="evidence-title" className="text-h2">
+            How it holds up
+          </h2>
+          <div className="mt-12 space-y-20 lg:space-y-24">
+            {project.evidence.map((e) => (
+              <div
+                key={e.claim}
+                className="rise grid grid-cols-1 items-start gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+              >
+                <div>
+                  <h3 className="text-h3">{e.claim}</h3>
+                  <p className="mt-3 max-w-[56ch] text-gray-light">{e.detail}</p>
+                </div>
+                <ProofFigure
+                  proof={e.proof}
+                  gradient={project.gradient}
+                  sizes="(min-width: 75rem) 44rem, (min-width: 64rem) 60vw, 90vw"
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="mt-20">
+        <h2 className="text-h4">Built with</h2>
+        <TermList items={project.tech} className="mt-2 text-gray-light" />
+      </section>
 
       <nav aria-label="Next project" className="mt-20 border-y border-line sm:mt-28">
         <ProjectLink slug={next.slug} className="row py-8">

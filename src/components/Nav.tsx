@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { projects } from "../data/profile";
 import { useActiveSection } from "../hooks/useActiveSection";
+import { sections } from "../nav";
 import { Icon } from "./Icon";
-
-const LINKS = [
-  { id: "projects", label: "Projects" },
-  { id: "experience", label: "Experience" },
-  { id: "skills", label: "Skills" },
-  { id: "about", label: "About" },
-];
 
 function Wordmark({ onClick }: { onClick?: () => void }) {
   return (
@@ -29,8 +24,10 @@ export function Nav() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
-  // Education sits under About in the menu; a case study belongs to Projects.
-  const active = pathname.startsWith("/projects/") ? "projects" : section === "education" ? "about" : section;
+  // A case study belongs to Projects.
+  const inProject = projects.some((p) => pathname.startsWith(`/projects/${p.slug}`));
+  const active = inProject ? "projects" : section;
+  const current = sections.find((s) => s.id === active)?.label;
 
   const close = () => dialog.current?.close();
 
@@ -52,37 +49,31 @@ export function Nav() {
           <Wordmark />
 
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {LINKS.map((l) => (
+            {sections.map((l) => (
               <Link
                 key={l.id}
                 to={`/#${l.id}`}
                 aria-current={active === l.id ? "true" : undefined}
-                className="nav-link tap px-3 text-sm"
+                className="nav-link"
               >
                 {l.label}
               </Link>
             ))}
-            <Link
-              to="/#contact"
-              aria-current={active === "contact" ? "true" : undefined}
-              className="button button-secondary ml-3 px-5 text-sm"
-            >
-              Contact
-            </Link>
           </nav>
 
           <button
             type="button"
-            aria-label="Open menu"
+            aria-label={current ? `${current}, open menu` : "Open menu"}
             aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => {
               dialog.current?.showModal();
               setOpen(true);
             }}
-            className="tap -mr-3 w-11 justify-center md:hidden"
+            className="menu-button md:hidden"
           >
-            <Icon name="menu" className="size-6" />
+            {current ?? "Menu"}
+            <Icon name="menu" />
           </button>
         </div>
       </header>
@@ -98,7 +89,7 @@ export function Nav() {
         </div>
         <nav aria-label="Main" className="wrap pt-4 pb-10">
           <ul className="divide-y divide-line">
-            {[...LINKS, { id: "contact", label: "Contact" }].map((l) => (
+            {sections.map((l) => (
               <li key={l.id}>
                 <Link
                   to={`/#${l.id}`}
