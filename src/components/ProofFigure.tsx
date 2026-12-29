@@ -111,7 +111,7 @@ type ProofFigureProps = {
 export function ProofFigure({ proof, gradient, sizes, eager = false, lead = false }: ProofFigureProps) {
   const captured = proof.kind === "shot" || proof.kind === "video" || proof.kind === "notebook";
   return (
-    <figure className="min-w-0">
+    <figure className="proof">
       <div
         data-panel={lead || undefined}
         className={`panel ${captured ? `panel-mat bg-linear-to-tr ${gradient}` : "panel-chart"}`}

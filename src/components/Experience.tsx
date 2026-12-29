@@ -7,8 +7,8 @@ import { Section } from "./Section";
 const roles = experience.flatMap((g) => g.roles);
 
 export function Experience() {
-  // The first internship starts open; the rest show employer, role and dates.
-  const [open, setOpen] = useState<string[]>([roles[0].id]);
+  // The internships start open; the rest show employer, role and dates.
+  const [open, setOpen] = useState<string[]>(experience[0].roles.map((r) => r.id));
   const allOpen = open.length === roles.length;
   const { hash, key } = useLocation();
 
@@ -23,8 +23,8 @@ export function Experience() {
   }
 
   return (
-    <Section id="experience" title="Experience" statement="Grounded in real operational and analytical work.">
-      <p className="max-w-[65ch] text-gray-light">{profile.grounding}</p>
+    <Section id="experience" title="Experience" statement="Grounded in real operational and analytical work." heading="above">
+      <p className="-mt-4 max-w-[65ch] text-gray-light sm:-mt-6">{profile.grounding}</p>
 
       {experience.map((group) => (
         <div key={group.title} className="mt-12">
@@ -39,16 +39,18 @@ export function Experience() {
                 className="role"
               >
                 <summary>
-                  <span className="min-w-0 flex-1">
-                    <h4 className="text-h4">{e.role}</h4>
-                    <span className="mt-1 block text-gray-light">{e.company}</span>
-                    <span className="mt-1 block text-sm text-gray tabular-nums">
+                  <span className="role-head">
+                    <span className="min-w-0">
+                      <h4 className="text-h4">{e.role}</h4>
+                      <span className="mt-1 block text-gray-light">{e.company}</span>
+                    </span>
+                    <span className="mt-1 text-sm text-gray tabular-nums">
                       {e.period}, {e.location}
                     </span>
                   </span>
                   <Icon name="plus" className="role-cue" />
                 </summary>
-                <ul className="bullets pb-8 text-gray-light">
+                <ul className="bullets role-detail text-gray-light">
                   {e.bullets.map((b) => (
                     <li key={b}>{b}</li>
                   ))}
