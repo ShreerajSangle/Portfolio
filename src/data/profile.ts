@@ -49,7 +49,7 @@ export const education: EducationItem[] = [
     degree: "MSc Artificial Intelligence",
     period: "2025",
     detail:
-      "Thesis: Multimodal Mental Health Assistant — a real-time, multimodal risk-detection and triage system.",
+      "Thesis: SoulSense — a text-based mental-health assistant with four AI personas and crisis-language flags.",
     coursework: [
       "Machine Learning",
       "NLP",
@@ -117,6 +117,8 @@ export type Project = {
   /** Claims on the case study, each with the evidence that supports it. */
   evidence?: { claim: string; detail: string; proof: Proof }[];
   tech: string[];
+  /** Size on the homepage. Two "half" projects in a row sit side by side. */
+  layout: "large" | "half" | "full";
   links?: { label: string; href: string }[];
   gradient: string;
 };
@@ -130,125 +132,6 @@ const CLOSET_REPO = "https://github.com/ShreerajSangle/Closet-IQ";
 /** Numbers below come from each project's own code, notebook or report. Add a
  * claim only together with the proof for it. */
 export const projects: Project[] = [
-  {
-    slug: "mental-health-assistant",
-    title: "SoulSense Mental Health Assistant",
-    subtitle: "Persona-based support with risk flags — MSc thesis",
-    oneLiner: "A text-based mental-health companion with four AI personas and crisis-language flags.",
-    problem:
-      "Mental-health support is often costly or slow to reach, and most chatbots give no reason for what they say.",
-    contribution:
-      "I designed and built the whole app for my MSc thesis: the React interface, API servers, PostgreSQL schema, persona prompts, and the rule-based emotion and risk checks.",
-    result:
-      "With 10 simulated users at once, standard endpoints answered in 35–48 ms and AI chat in 1.45 seconds.",
-    lead: {
-      kind: "shot",
-      name: "soulsense-personas",
-      alt: "SoulSense persona picker showing Dr. Sarah, Alex, Marcus and Maya, each with a role and a button to start a chat.",
-      caption: "The persona picker, captured from the app running locally. Each persona has its own prompt and memory.",
-    },
-    evidence: [
-      {
-        claim: "Everyday requests stay under 50 ms",
-        detail:
-          "I load-tested the API with 1, 5 and 10 simulated users. Chat is slower because every reply waits for the language model.",
-        proof: { kind: "latency", caption: "Average response time in milliseconds, from table 6-4 of the thesis. Simulated load, not live users." },
-      },
-      {
-        claim: "It names the emotion and flags crisis language",
-        detail:
-          "A rule-based check reads each message before the reply is written, so the reason for a flag is always a visible phrase rather than a hidden score.",
-        proof: { kind: "risk", caption: "Actual output of the app’s detector on three sample sentences." },
-      },
-      {
-        claim: "Conversation, storage and AI are separate layers",
-        detail: "The language model can be swapped without touching the interface or the stored history.",
-        proof: {
-          kind: "flow",
-          caption: "Path of one chat message, drawn from the thesis architecture and the code.",
-          steps: [
-            { title: "Chat interface", detail: "React, TanStack Query" },
-            { title: "API server", detail: "Express routes validate the message and save it" },
-            { title: "Emotion and risk check", detail: "Rules find the emotion and any crisis phrases" },
-            { title: "Persona reply", detail: "Language model through OpenRouter, with that persona’s history" },
-            { title: "PostgreSQL", detail: "Reply, detected tone and session stored through Drizzle" },
-          ],
-        },
-      },
-    ],
-    tech: ["React", "TypeScript", "Express", "FastAPI", "PostgreSQL", "LLM integration"],
-    gradient: "from-[#1a0500] via-[#c10801] to-[#f16001]",
-  },
-  {
-    slug: "stock-market-prediction",
-    title: "Multi-Horizon Stock Market Prediction System",
-    subtitle: "Comparative forecasting — ARIMA, XGBoost & LSTM",
-    oneLiner: "Three forecasting models compared over 1, 5 and 20 days, for any of the 100 largest S&P 500 companies.",
-    problem: "How far ahead can price history alone forecast a stock?",
-    contribution:
-      "I built the data pipeline, engineered the technical indicators (EMA, RSI, MACD, Bollinger Bands), and trained and evaluated all three models on the same time-ordered split.",
-    result:
-      "On Amazon, the report’s worked example, error grew with the horizon and direction was right about 49% of the time: no edge over a coin toss.",
-    lead: {
-      kind: "horizons",
-      caption: "Amazon test results, averaged across the three models. RMSE is the typical error in US dollars.",
-      source: { label: "Results in the README", href: `${STOCK_REPO}#readme` },
-    },
-    evidence: [
-      {
-        claim: "One pipeline feeds every model",
-        detail:
-          "It covers 384,400 daily rows from January 2010 to April 2025. Each model trains on the first 70% of a stock’s history and is tested on the last 30%.",
-        proof: {
-          kind: "flow",
-          caption: "Steps in the project notebook, in order.",
-          source: { label: "Open the notebook", href: `${STOCK_REPO}/blob/main/test_final.ipynb` },
-          steps: [
-            { title: "Collect", detail: "Daily prices for the top 100 companies by market value" },
-            { title: "Clean", detail: "Drop empty rows, fill gaps per company: 374,090 rows left" },
-            { title: "Add features", detail: "5 days of lags, RSI, EMA, MACD, Bollinger Bands" },
-            { title: "Train", detail: "ARIMA (5,1,0), XGBoost with 100 trees, LSTM with 50 units" },
-            { title: "Evaluate", detail: "RMSE, MAE and directional accuracy at 1, 5 and 20 days" },
-          ],
-        },
-      },
-    ],
-    tech: ["Python", "XGBoost", "LSTM", "TensorFlow", "Pandas"],
-    links: [{ label: "GitHub", href: STOCK_REPO }],
-    gradient: "from-[#050505] via-[#333333] to-[#646464]",
-  },
-  {
-    slug: "dublin-bike-traffic",
-    title: "Dublin City Bicycle Traffic Forecasting",
-    subtitle: "Time-Series Analysis for Evidence-Based Urban Mobility Planning",
-    oneLiner: "Dublin’s 2023 cycling counts, analysed hour by hour to support urban mobility planning.",
-    problem: "Where and when do people cycle in Dublin, and can the pattern support planning decisions?",
-    contribution:
-      "I cleaned a year of hourly counts from 12 counters, handled outliers and gaps from counters out of service, and built ARIMA and Random Forest models.",
-    result:
-      "Weekday commuting stands out: Tuesday at 08:00 averages 1,190 cyclists an hour, more than twice the busiest weekend hour.",
-    lead: {
-      kind: "week",
-      caption: "Average cyclists per hour across the seven counters with a full year of data. Brighter means busier. Drawn for this page from the project’s 2023 dataset.",
-      source: { label: "Dataset and notebook", href: BIKES_REPO },
-    },
-    evidence: [
-      {
-        claim: "Random Forest estimated the combined count closely",
-        detail:
-          "It scored an R² of 0.97 on the 20% of days it had not seen, with one reading per day. It estimates the total from the individual counters at the same moment, so this measures fit, not a forecast of future days.",
-        proof: {
-          kind: "notebook",
-          alt: "Scatter plot of actual against predicted total cyclists. The points sit close to the diagonal line of perfect prediction.",
-          caption: "Original chart from the project notebook.",
-          source: { label: "Open the notebook", href: `${BIKES_REPO}/blob/main/main.ipynb` },
-        },
-      },
-    ],
-    tech: ["Python", "Pandas", "ARIMA", "Random Forest", "Seaborn"],
-    links: [{ label: "GitHub", href: BIKES_REPO }],
-    gradient: "from-[#000000] via-[#4a1a00] to-[#e85002]",
-  },
   {
     slug: "job-tracker",
     title: "AI Job Application Tracker",
@@ -304,12 +187,63 @@ export const projects: Project[] = [
         },
       },
     ],
+    layout: "large",
     tech: ["React", "TypeScript", "Vite", "Tailwind", "Supabase", "Groq"],
     links: [
       { label: "Live site", href: "https://job-tracker-iota-wheat.vercel.app/dashboard" },
       { label: "GitHub", href: JOBS_REPO },
     ],
     gradient: "from-[#0a0a0a] via-[#333333] to-[#646464]",
+  },
+  {
+    slug: "mental-health-assistant",
+    title: "SoulSense Mental Health Assistant",
+    subtitle: "Persona-based support with risk flags — MSc thesis",
+    oneLiner: "A text-based mental-health companion with four AI personas and crisis-language flags.",
+    problem:
+      "Mental-health support is often costly or slow to reach, and most chatbots give no reason for what they say.",
+    contribution:
+      "I designed and built the whole app for my MSc thesis: the React interface, API servers, PostgreSQL schema, persona prompts, and the rule-based emotion and risk checks.",
+    result:
+      "With 10 simulated users at once, standard endpoints answered in 35–48 ms and AI chat in 1.45 seconds.",
+    lead: {
+      kind: "shot",
+      name: "soulsense-personas",
+      alt: "SoulSense persona picker showing Dr. Sarah, Alex, Marcus and Maya, each with a role and a button to start a chat.",
+      caption: "The persona picker, captured from the app running locally. Each persona has its own prompt and memory.",
+    },
+    evidence: [
+      {
+        claim: "Everyday requests stay under 50 ms",
+        detail:
+          "I load-tested the API with 1, 5 and 10 simulated users. Chat is slower because every reply waits for the language model.",
+        proof: { kind: "latency", caption: "Average response time in milliseconds, from table 6-4 of the thesis. Simulated load, not live users." },
+      },
+      {
+        claim: "It names the emotion and flags crisis language",
+        detail:
+          "A rule-based check reads each message before the reply is written, so the reason for a flag is always a visible phrase rather than a hidden score.",
+        proof: { kind: "risk", caption: "Actual output of the app’s detector on three sample sentences." },
+      },
+      {
+        claim: "Conversation, storage and AI are separate layers",
+        detail: "The language model can be swapped without touching the interface or the stored history.",
+        proof: {
+          kind: "flow",
+          caption: "Path of one chat message, drawn from the thesis architecture and the code.",
+          steps: [
+            { title: "Chat interface", detail: "React, TanStack Query" },
+            { title: "API server", detail: "Express routes validate the message and save it" },
+            { title: "Emotion and risk check", detail: "Rules find the emotion and any crisis phrases" },
+            { title: "Persona reply", detail: "Language model through OpenRouter, with that persona’s history" },
+            { title: "PostgreSQL", detail: "Reply, detected tone and session stored through Drizzle" },
+          ],
+        },
+      },
+    ],
+    layout: "half",
+    tech: ["React", "TypeScript", "Express", "FastAPI", "PostgreSQL", "LLM integration"],
+    gradient: "from-[#1a0500] via-[#c10801] to-[#f16001]",
   },
   {
     slug: "closet-iq",
@@ -354,9 +288,82 @@ export const projects: Project[] = [
         },
       },
     ],
+    layout: "half",
     tech: ["React 19", "TanStack", "Supabase", "Groq", "Tailwind"],
     links: [{ label: "GitHub", href: CLOSET_REPO }],
     gradient: "from-[#0a0a0a] via-[#5c2e00] to-[#6b4526]",
+  },
+  {
+    slug: "dublin-bike-traffic",
+    title: "Dublin City Bicycle Traffic Forecasting",
+    subtitle: "Time-Series Analysis for Evidence-Based Urban Mobility Planning",
+    oneLiner: "Dublin’s 2023 cycling counts, analysed hour by hour to support urban mobility planning.",
+    problem: "Where and when do people cycle in Dublin, and can the pattern support planning decisions?",
+    contribution:
+      "I cleaned a year of hourly counts from 12 counters, handled outliers and gaps from counters out of service, and built ARIMA and Random Forest models.",
+    result:
+      "Weekday commuting stands out: Tuesday at 08:00 averages 1,190 cyclists an hour, more than twice the busiest weekend hour.",
+    lead: {
+      kind: "week",
+      caption: "Average cyclists per hour across the seven counters with a full year of data. Brighter means busier. Drawn for this page from the project’s 2023 dataset.",
+      source: { label: "Dataset and notebook", href: BIKES_REPO },
+    },
+    evidence: [
+      {
+        claim: "Random Forest estimated the combined count closely",
+        detail:
+          "It scored an R² of 0.97 on the 20% of days it had not seen, with one reading per day. It estimates the total from the individual counters at the same moment, so this measures fit, not a forecast of future days.",
+        proof: {
+          kind: "notebook",
+          alt: "Scatter plot of actual against predicted total cyclists. The points sit close to the diagonal line of perfect prediction.",
+          caption: "Original chart from the project notebook.",
+          source: { label: "Open the notebook", href: `${BIKES_REPO}/blob/main/main.ipynb` },
+        },
+      },
+    ],
+    layout: "full",
+    tech: ["Python", "Pandas", "ARIMA", "Random Forest", "Seaborn"],
+    links: [{ label: "GitHub", href: BIKES_REPO }],
+    gradient: "from-[#000000] via-[#4a1a00] to-[#e85002]",
+  },
+  {
+    slug: "stock-market-prediction",
+    title: "Multi-Horizon Stock Market Prediction System",
+    subtitle: "Comparative forecasting — ARIMA, XGBoost & LSTM",
+    oneLiner: "Three forecasting models compared over 1, 5 and 20 days, for any of the 100 largest S&P 500 companies.",
+    problem: "How far ahead can price history alone forecast a stock?",
+    contribution:
+      "I built the data pipeline, engineered the technical indicators (EMA, RSI, MACD, Bollinger Bands), and trained and evaluated all three models on the same time-ordered split.",
+    result:
+      "Shorter forecasts were more accurate: on Amazon, the typical error rose from $19 at 1 day to $26 at 20 days. Direction stayed near 50%, so this is a model comparison, not a trading signal.",
+    lead: {
+      kind: "horizons",
+      caption: "Amazon test results, averaged across the three models. RMSE is the typical error in US dollars.",
+      source: { label: "Results in the README", href: `${STOCK_REPO}#readme` },
+    },
+    evidence: [
+      {
+        claim: "One pipeline feeds every model",
+        detail:
+          "It covers 384,400 daily rows from January 2010 to April 2025. Each model trains on the first 70% of a stock’s history and is tested on the last 30%.",
+        proof: {
+          kind: "flow",
+          caption: "Steps in the project notebook, in order.",
+          source: { label: "Open the notebook", href: `${STOCK_REPO}/blob/main/test_final.ipynb` },
+          steps: [
+            { title: "Collect", detail: "Daily prices for the top 100 companies by market value" },
+            { title: "Clean", detail: "Drop empty rows, fill gaps per company: 374,090 rows left" },
+            { title: "Add features", detail: "5 days of lags, RSI, EMA, MACD, Bollinger Bands" },
+            { title: "Train", detail: "ARIMA (5,1,0), XGBoost with 100 trees, LSTM with 50 units" },
+            { title: "Evaluate", detail: "RMSE, MAE and directional accuracy at 1, 5 and 20 days" },
+          ],
+        },
+      },
+    ],
+    layout: "large",
+    tech: ["Python", "XGBoost", "LSTM", "TensorFlow", "Pandas"],
+    links: [{ label: "GitHub", href: STOCK_REPO }],
+    gradient: "from-[#050505] via-[#333333] to-[#646464]",
   },
   {
     slug: "comet",
@@ -365,6 +372,7 @@ export const projects: Project[] = [
     oneLiner: "An AI-tools-only animated e-commerce campaign site for a sneaker brand collaboration.",
     description:
       "An AI-tools-only marketing/product build: a high-end, animated e-commerce campaign site for a sneaker brand themed around an urban endless-runner universe, with a Subway Surfers brand collaboration.",
+    layout: "half",
     tech: ["Supabase", "Razorpay", "Veo 3.1", "Suno AI", "Captions"],
     gradient: "from-[#000000] via-[#c10801] to-[#333333]",
   },
@@ -437,7 +445,7 @@ export const experience: { title: string; roles: ExperienceItem[] }[] = [
         company: "Lidl Ireland",
         location: "Bray, Ireland",
         role: "Retail Analyst",
-        period: "2024/2025 – Sep 2026",
+        period: "Jun 2025 – Sep 2026",
         bullets: [
           "Analysed weekly store KPI and trading reports against performance targets, identifying variances and interpreting their significance to provide store management with relevant insights for operational reviews and planning discussions.",
           "Supported workforce planning for a 6–7-person team, contributing staffing input alongside management and drawing on trading performance and frontline operational requirements to inform day-to-day staffing discussions.",
@@ -546,7 +554,7 @@ export const skillGroups = [
       "LightGBM",
       "LLM integration (OpenAI, Groq)",
       "Prompt engineering",
-      "Multimodal model design & evaluation",
+      "Model evaluation",
     ],
   },
   {
@@ -589,7 +597,7 @@ export const services = [
   {
     title: "AI & Machine Learning",
     description:
-      "Multimodal model design, LLM integration (OpenAI, Groq), prompt engineering, and evaluation harnesses for real products — not just notebooks.",
+      "LLM integration (OpenAI, Groq), prompt engineering, and evaluation harnesses for real products — not just notebooks.",
   },
   {
     title: "Full-Stack Development",

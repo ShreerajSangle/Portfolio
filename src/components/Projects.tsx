@@ -7,6 +7,12 @@ import { ProofFigure } from "./ProofFigure";
 import { Section } from "./Section";
 import { TermList } from "./TermList";
 
+const sizes = {
+  large: "(min-width: 75rem) 44rem, (min-width: 64rem) 60vw, 90vw",
+  half: "(min-width: 75rem) 33rem, (min-width: 48rem) 45vw, 90vw",
+  full: "90vw",
+};
+
 const proven = projects.filter((p) => p.lead);
 const rest = projects.filter((p) => !p.lead);
 
@@ -17,7 +23,7 @@ function ProjectCard({ project }: { project: Project }) {
     ["Result", project.result],
   ];
   return (
-    <article data-project className="project rise">
+    <article data-project className={`project project-${project.layout} rise`}>
       <header>
         <h3 className="text-h3">
           <ProjectLink slug={project.slug} className="project-title">
@@ -28,16 +34,11 @@ function ProjectCard({ project }: { project: Project }) {
       </header>
 
       <div className="project-proof">
-        <ProofFigure
-          lead
-          proof={project.lead!}
-          gradient={project.gradient}
-          sizes="(min-width: 80rem) 42rem, (min-width: 64rem) 55vw, 90vw"
-        />
+        <ProofFigure lead proof={project.lead!} gradient={project.gradient} sizes={sizes[project.layout]} />
       </div>
 
       <div>
-        <dl className="space-y-4">
+        <dl className="project-story">
           {story.map(([term, text]) => (
             <div key={term}>
               <dt className="text-sm text-gray">{term}</dt>
@@ -62,13 +63,13 @@ export function Projects() {
     <Section id="projects" title="Projects" statement="Design with purpose, build with rigor." heading="above">
       <p className="text-lead -mt-4 max-w-[65ch] text-gray-light sm:-mt-6">{profile.summary}</p>
 
-      <div className="mt-14 space-y-24 sm:mt-20 lg:space-y-32">
+      <div className="projects mt-12 sm:mt-16">
         {proven.map((p) => (
           <ProjectCard key={p.slug} project={p} />
         ))}
       </div>
 
-      <ul className="mt-20 border-y border-line lg:mt-28">
+      <ul className="mt-16 border-y border-line lg:mt-20">
         {rest.map((p) => (
           <li key={p.slug}>
             <ProjectLink slug={p.slug} className="row">
