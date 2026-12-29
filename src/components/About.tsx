@@ -1,37 +1,28 @@
-import { profile, services } from "../data/profile";
-import { Disclosure } from "./Disclosure";
-import { Reveal } from "./Reveal";
+import { interests, profile, services } from "../data/profile";
+import { Section } from "./Section";
+import { TermList } from "./TermList";
 
 export function About() {
   return (
-    <section id="about" className="border-t border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <Reveal>
-          <p className="font-mono text-label font-semibold uppercase text-orange">// 01 / About</p>
-          <h2 className="font-display text-h2 mt-3 max-w-2xl text-balance font-bold">
-            Design with purpose, build with rigor.
-          </h2>
-        </Reveal>
-
-        <Reveal delay={80} className="measure mt-8 space-y-4 text-body text-gray-light">
-          <p>{profile.summary}</p>
-          <p>{profile.grounding}</p>
-          <p className="text-body text-gray">{profile.goal}</p>
-        </Reveal>
-
-        <Reveal delay={140} className="mt-10 max-w-2xl">
-          <Disclosure title="What I can help with" subtitle={`${services.length} areas`}>
-            <ul className="space-y-4 pt-1">
-              {services.map((s) => (
-                <li key={s.title}>
-                  <p className="font-display text-sm font-semibold text-paper">{s.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-gray-light">{s.description}</p>
-                </li>
-              ))}
-            </ul>
-          </Disclosure>
-        </Reveal>
+    <Section id="about" title="About" statement="Design with purpose, build with rigor.">
+      <div className="max-w-[65ch] space-y-5 text-gray-light">
+        <p className="text-paper">{profile.summary}</p>
+        <p>{profile.grounding}</p>
+        <p>{profile.goal}</p>
       </div>
-    </section>
+
+      <h3 className="text-h4 mt-14">What I can help with</h3>
+      <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
+        {services.map((s) => (
+          <li key={s.title}>
+            <h4 className="font-medium">{s.title}</h4>
+            <p className="mt-2 text-gray-light">{s.description}</p>
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="text-h4 mt-14">Also into</h3>
+      <TermList items={interests} className="mt-2 text-gray-light" />
+    </Section>
   );
 }

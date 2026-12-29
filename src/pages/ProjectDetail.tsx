@@ -1,126 +1,84 @@
 import { Link, useParams } from "react-router-dom";
+import { Icon } from "../components/Icon";
+import { ProjectLink } from "../components/ProjectLink";
+import { ProjectPanel } from "../components/ProjectPanel";
+import { TermList } from "../components/TermList";
 import { projects } from "../data/profile";
-import { Reveal } from "../components/Reveal";
-import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import { NotFound } from "./NotFound";
 
 export function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
   const index = projects.findIndex((p) => p.slug === slug);
-  const project = index === -1 ? null : projects[index];
+  if (index === -1) return <NotFound />;
 
-  useDocumentMeta(
-    project ? `${project.title} — Shreeraj Sangle` : "Project not found — Shreeraj Sangle",
-    project ? project.oneLiner : "This project page couldn't be found.",
-  );
-
-  if (!project) return <NotFound />;
-
+  const project = projects[index];
   const next = projects[(index + 1) % projects.length];
 
   return (
-    <article className="pt-24">
-      <div className={`relative flex min-h-[280px] flex-col justify-end bg-gradient-to-br p-5 sm:p-8 ${project.gradient}`}>
-        <div className="mx-auto w-full max-w-6xl">
-          <Reveal>
-            <Link
-              to="/#projects"
-              className="press inline-flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white"
-            >
-              <span aria-hidden>←</span> Back to work
-            </Link>
-            <p className="font-mono mt-6 text-sm font-bold text-white/70">{project.number}</p>
-            <h1 className="font-display text-h2 mt-2 max-w-3xl text-balance font-extrabold text-white">
-              {project.title}
-            </h1>
-            <p className="text-body measure mt-3 text-balance text-white/80">{project.subtitle}</p>
-          </Reveal>
-        </div>
+    <article className="wrap pt-24 pb-20 sm:pt-28 sm:pb-28">
+      <Link to="/#projects" className="link tap -ml-3 gap-1 px-3">
+        <Icon name="back" className="size-4" /> Back to projects
+      </Link>
+
+      <header className="mt-6">
+        <h1 className="text-title max-w-[20ch]">{project.title}</h1>
+        <p className="text-lead mt-4 max-w-[52ch] text-gray-light">{project.subtitle}</p>
+      </header>
+
+      <div className="project-panel mt-10 sm:mt-14">
+        {project.image ? (
+          <img {...project.image} fetchPriority="high" className="h-auto w-full rounded-panel" />
+        ) : (
+          <ProjectPanel project={project} wide />
+        )}
       </div>
 
-      {project.image && (
-        <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
-          <Reveal>
-            <img
-              src={project.image}
-              alt={`${project.title} — screenshot`}
-              loading="lazy"
-              className="w-full rounded-2xl border border-line"
-            />
-          </Reveal>
+      <div className="mt-12 grid grid-cols-1 gap-x-16 gap-y-12 sm:mt-16 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+        <div className="max-w-[65ch]">
+          <p className="text-lead">{project.description}</p>
+          {project.results && (
+            <>
+              <h2 className="text-h4 mt-12">Results</h2>
+              <ul className="bullets mt-4 text-gray-light">
+                {project.results.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
-      )}
 
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1fr_320px]">
-          <Reveal className="measure space-y-6">
-            <p className="text-body leading-relaxed text-gray-light">{project.description}</p>
-
-            {project.results && (
-              <div>
-                <p className="font-mono text-label mb-3 font-semibold uppercase text-gray">Results</p>
-                <ul className="space-y-2">
-                  {project.results.map((r) => (
-                    <li key={r} className="text-body flex items-start gap-2 text-paper">
-                      <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gray-light" />
-                      {r}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </Reveal>
-
-          <Reveal delay={80} className="space-y-8">
+        <div className="space-y-10">
+          <div>
+            <h2 className="text-h4">Tech</h2>
+            <TermList items={project.tech} className="mt-3 text-gray-light" />
+          </div>
+          {project.links && (
             <div>
-              <p className="font-mono text-label mb-3 font-semibold uppercase text-gray">Tech</p>
-              <ul className="font-mono text-label flex flex-wrap gap-2">
-                {project.tech.map((t) => (
-                  <li key={t} className="rounded-full bg-white/5 px-3 py-1 text-gray-light">
-                    {t}
+              <h2 className="text-h4">Links</h2>
+              <ul className="mt-1">
+                {project.links.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} target="_blank" rel="noreferrer" className="link tap gap-1">
+                      {l.label} <Icon name="external" className="size-4" />
+                    </a>
                   </li>
                 ))}
               </ul>
             </div>
-
-            {project.links && (
-              <div>
-                <p className="font-mono text-label mb-3 font-semibold uppercase text-gray">Links</p>
-                <div className="flex flex-col gap-2">
-                  {project.links.map((l) => (
-                    <a
-                      key={l.href}
-                      href={l.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="press inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-paper underline decoration-orange decoration-2 underline-offset-4 hover:text-orange"
-                    >
-                      {l.label} <span aria-hidden>↗</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-          </Reveal>
-        </div>
-
-        <div className="mt-16 border-t border-line pt-8">
-          <Link
-            to={`/projects/${next.slug}`}
-            className="press group flex items-center justify-between gap-4"
-          >
-            <span>
-              <span className="font-mono text-label font-semibold uppercase text-gray">Next project</span>
-              <span className="font-display text-h3 mt-1 block font-bold text-paper transition-colors group-hover:text-orange">
-                {next.title}
-              </span>
-            </span>
-            <span aria-hidden className="text-2xl text-gray-light transition-colors group-hover:text-orange">
-              →
-            </span>
-          </Link>
+          )}
         </div>
       </div>
+
+      <nav aria-label="Next project" className="mt-20 border-y border-line sm:mt-28">
+        <ProjectLink slug={next.slug} className="row py-8">
+          <span className="min-w-0">
+            <span className="block text-gray-light">Next project</span>
+            <span className="text-h3 mt-1 block">{next.title}</span>
+          </span>
+          <Icon name="chevron" className="row-cue size-6" />
+        </ProjectLink>
+      </nav>
     </article>
   );
 }

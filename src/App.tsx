@@ -1,32 +1,31 @@
-import { useState } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { Footer } from "./components/Footer";
 import { Nav } from "./components/Nav";
-import { ScrollToTop } from "./components/ScrollToTop";
+import { useRouteMeta } from "./hooks/useRouteMeta";
+import { useScrollManager } from "./hooks/useScrollManager";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { ProjectDetail } from "./pages/ProjectDetail";
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  useRouteMeta();
+  useScrollManager();
 
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <div className="min-h-screen bg-ink text-paper">
-        <Nav open={menuOpen} onOpenChange={setMenuOpen} />
-        {/* inert while the mobile menu is open keeps focus and screen-reader
-            navigation from reaching content hidden behind the overlay */}
-        <main inert={menuOpen || undefined}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/projects/:slug" element={<ProjectDetail />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-        <Footer inert={menuOpen} />
-      </div>
-    </BrowserRouter>
+    <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <Nav />
+      <main id="main" tabIndex={-1}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/projects/:slug" element={<ProjectDetail />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+    </>
   );
 }
 

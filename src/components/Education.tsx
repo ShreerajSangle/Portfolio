@@ -1,51 +1,23 @@
-import { accentGradients, education } from "../data/profile";
-import { Reveal } from "./Reveal";
+import { education } from "../data/profile";
+import { Section } from "./Section";
+import { TermList } from "./TermList";
 
 export function Education() {
   return (
-    <section id="education" className="border-t border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <Reveal className="max-w-2xl">
-          <p className="font-mono text-label font-semibold uppercase text-orange">// 05 / Education</p>
-          <h2 className="font-display text-h2 mt-3 text-balance font-bold">
-            Where the toolkit came from.
-          </h2>
-        </Reveal>
-
-        <div className="mt-12 space-y-6">
-          {education.map((ed, i) => (
-            <Reveal
-              key={`${ed.school}-${ed.degree}`}
-              delay={i * 60}
-              className="grid overflow-hidden rounded-3xl border border-line md:grid-cols-[260px_1fr]"
-            >
-              <div
-                className={`flex flex-col justify-between gap-6 bg-gradient-to-br p-6 sm:p-8 ${accentGradients[i % accentGradients.length]}`}
-              >
-                <div>
-                  {ed.period && (
-                    <p className="font-mono text-label font-semibold uppercase text-white/70">{ed.period}</p>
-                  )}
-                  <h3 className="font-display mt-3 text-xl font-bold leading-tight text-white">{ed.degree}</h3>
-                </div>
-                <p className="font-mono text-label text-white/70">{ed.location}</p>
-              </div>
-
-              <div className="bg-surface p-6 sm:p-8">
-                <h4 className="font-display text-lg font-semibold text-paper">{ed.school}</h4>
-                {ed.detail && <p className="text-body mt-2 leading-relaxed text-gray-light">{ed.detail}</p>}
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {ed.coursework.map((c) => (
-                    <li key={c} className="font-mono text-label rounded-full bg-white/5 px-3 py-1 text-gray-light">
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Section id="education" title="Education" statement="Where the toolkit came from.">
+      <ul className="divide-y divide-line border-y border-line">
+        {education.map((ed) => (
+          <li key={ed.degree} className="py-7">
+            <h3 className="text-h4">{ed.degree}</h3>
+            <p className="mt-1 text-gray-light">{ed.school}</p>
+            <p className="mt-1 text-sm text-gray tabular-nums">
+              {ed.period}, {ed.location}
+            </p>
+            {ed.detail && <p className="mt-4 max-w-[60ch] text-paper">{ed.detail}</p>}
+            <TermList items={ed.coursework} className="mt-4 text-gray-light" />
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

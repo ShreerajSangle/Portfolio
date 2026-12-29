@@ -5,49 +5,53 @@ Personal portfolio site for Shreeraj Sangle (AI & Full-Stack Product Builder), b
 ## Tech stack
 
 - **React 19 + TypeScript** — component structure
-- **React Router** — client-side routing (homepage + a dedicated case-study page per featured project)
+- **React Router** — routing (homepage + a case-study page per project)
 - **Vite** — build tool / dev server
 - **Tailwind CSS v4** — styling, driven by design tokens matching the brand palette (`src/index.css`)
 - Content lives in a single typed data file (`src/data/profile.ts`) for easy editing
 
 ## Content structure
 
-The homepage is intentionally minimal — a skim path, not a full inventory:
+The homepage runs from the quickest read to the deepest:
 
-- **Hero** — one-line positioning plus a CTA row; **QuickFacts** right below it surfaces a few headline numbers
-- **Featured projects** (3 of 6) — compact cards with a one-line outcome and a headline metric, linking to a full case-study page at `/projects/:slug`
-- **More work** — the remaining 3 projects as a linked card grid, same case-study depth one click away
-- **About** — a short bio; "What I can help with" expands on click (the one place that uses the `Disclosure` component)
-- **Experience** — the 3 internships get full gradient cards (résumé-critical, always visible); **More experience** holds the rest in lighter bordered cards
-- **Skills & Education** — both render fully expanded as card grids, not collapsed — dedicated visual treatment rather than hidden behind a click
-
-Nothing is hidden without a path to it — dense content (full project descriptions, tech stacks, coursework) either sits directly on the page or is one click away via a project's case-study page. See `src/data/profile.ts` for the full data model (`Project.featured` controls the homepage/More-work split, `role.includes("Intern")` controls the Experience split).
+- **Hero** and **QuickFacts** — positioning, two actions, four headline numbers
+- **Projects** — three featured projects as large panels, the rest under "More work"; each links to a case study at `/projects/:slug`
+- **Experience** — every role, newest first. The current one starts open; the others expand on click, or all at once
+- **Skills**, **About**, **Education** — plain, scannable text
+- **Contact** — email link, copy button, LinkedIn, GitHub
 
 ## Project structure
 
 ```
 src/
-  components/   Nav, Hero, QuickFacts, About, FeaturedExperience, MoreExperience, Skills,
-                FeaturedProjects, MoreWork, Education, Contact, Footer,
-                Disclosure (expand/collapse), Reveal (scroll-in), ScrollToTop
-  pages/        Home.tsx, ProjectDetail.tsx, NotFound.tsx — routed via React Router
-  data/         profile.ts — all site content in one place
-  hooks/        useReveal.ts (scroll-reveal), useScrollToHash.ts (cross-page section links),
-                useDocumentMeta.ts (per-route title/description)
-  index.css     Tailwind entry + design tokens (colors, fonts, animations, typography scale)
-  App.tsx       router setup + persistent Nav/Footer, mobile-menu inert handling
-public/
-  favicon.svg, og-image.png
-.github/workflows/ci.yml             Lint, build, dependency audit, secret scan
-vercel.json                          Vercel deployment config
+  components/       Nav, Hero, QuickFacts, Projects, Experience, Skills, About, Education,
+                    Contact, Footer, and small shared parts (Section, ProjectPanel, TermList, ...)
+  pages/            Home, ProjectDetail, NotFound
+  data/profile.ts   all site content in one place
+  meta.ts           title, description and path of every page
+  hooks/            useRouteMeta (head tags), useScrollManager (scroll and focus after navigation),
+                    useActiveSection (current item in the menu)
+  index.css         design tokens and styles
+  entry-server.tsx  renders pages to HTML at build time
+scripts/prerender.mjs   writes one HTML file per page, 404.html, sitemap.xml, robots.txt
+public/                 favicons, og-image.jpg
+vercel.json             hosting config, security and cache headers
 ```
+
+## Prerendering
+
+`npm run build` writes finished HTML for every page, so each has its own title, description and content before any script runs. A new entry in `projects` gets its page and sitemap entry automatically. There is no catch-all rewrite: any other URL gets `404.html` with a real 404 status. The CSP blocks inline styles, so avoid React's `style` prop in anything rendered at build time.
+
+## Caching
+
+Files under `/assets/` have a content hash in their name and are cached for a year. Icons and the share image are cached for a day. HTML is revalidated on every visit, so a new deployment is visible at once.
 
 ## Getting started
 
 ```bash
 npm install
 npm run dev       # start local dev server
-npm run build      # type-check + production build → dist/
+npm run build      # type-check, build and prerender → dist/
 npm run preview    # preview the production build locally
 npm run lint        # run oxlint
 ```
